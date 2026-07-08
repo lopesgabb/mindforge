@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MindForge — Plataforma de condicionamento mental integrado. Treino cognitivo, exercício físico, mindfulness e música.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0a0a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MindForge">
+    <title>MindForge — Treino Mental Diário</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+    <div id="app">
+        <!-- Splash Screen -->
+        <div id="splash-screen" class="splash">
+            <div class="splash-content">
+                <div class="splash-icon"><i class="ph ph-brain"></i></div>
+                <h1 class="splash-title">MindForge</h1>
+                <p class="splash-subtitle">Forje sua mente todos os dias</p>
+                <div class="splash-loader">
+                    <div class="loader-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Screen (first time) -->
+        <div id="setup-screen" class="setup hidden">
+            <div class="setup-content">
+                <div class="setup-icon"><i class="ph ph-brain"></i></div>
+                <h1 class="setup-title">Bem-vindo ao MindForge</h1>
+                <p class="setup-subtitle">Como podemos te chamar?</p>
+                <div class="setup-form">
+                    <input type="text" id="setup-name" class="setup-input" placeholder="Seu nome..." maxlength="20" autocomplete="off">
+                    <button id="setup-start" class="btn btn-primary btn-lg">Começar Treino <i class="ph-bold ph-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main-content hidden">
+            <div id="page-container"></div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav id="bottom-nav" class="bottom-nav hidden">
+            <a href="#home" class="nav-item active" data-page="home">
+                <span class="nav-icon"><i class="ph ph-house"></i></span>
+                <span class="nav-label">Início</span>
+            </a>
+            <a href="#train" class="nav-item" data-page="train">
+                <span class="nav-icon"><i class="ph ph-brain"></i></span>
+                <span class="nav-label">Treinar</span>
+            </a>
+            <a href="#body" class="nav-item" data-page="body">
+                <span class="nav-icon"><i class="ph ph-barbell"></i></span>
+                <span class="nav-label">Corpo</span>
+            </a>
+            <a href="#mind" class="nav-item" data-page="mind">
+                <span class="nav-icon"><i class="ph ph-flower-lotus"></i></span>
+                <span class="nav-label">Mente</span>
+            </a>
+            <a href="#profile" class="nav-item" data-page="profile">
+                <span class="nav-icon"><i class="ph ph-user"></i></span>
+                <span class="nav-label">Perfil</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Exercise Result Modal -->
+    <div id="result-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content glass-card">
+            <div id="result-body"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

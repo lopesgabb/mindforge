@@ -1,0 +1,174 @@
+/**
+ * MindForge v3 — Main Application Controller
+ * Handles routing, page rendering, and module orchestration
+ */
+import '@phosphor-icons/web/regular';
+import '@phosphor-icons/web/bold';
+import '@phosphor-icons/web/fill';
+import * as Storage from './data/storage.js';
+import * as Utils from './core/utils.js';
+import * as Audio from './core/audio.js';
+
+import { renderHome } from './ui/pages/home.js';
+import { renderDaily } from './ui/pages/daily.js';
+import { renderTrain, renderCategoryExercises } from './ui/pages/train.js';
+import { renderExercise } from './ui/pages/exercise.js';
+import { renderBody, renderHIIT } from './ui/pages/body.js';
+import { renderMind, renderBreathing, renderSleep } from './ui/pages/mind.js';
+import { renderDashboard, renderProfile } from './ui/pages/profile.js';
+import { normalizeDifficulty } from './ui/categories.js';
+
+let currentPage = 'home';
+
+function navigateTo(hash) {
+    if (typeof hash === 'string' && hash.startsWith('#')) {
+        location.hash = hash;
+    }
+}
+
+async function init() {
+    try {
+        await Storage.initStorage();
+        const settings = await Storage.getSettings();
+        Audio.setMuted(settings.sound === false);
+    } catch (error) {
+        console.error('Storage init failed', error);
+        showFatalError();
+        return;
+    }
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        splash.style.animation = 'fadeOut 0.4s ease forwards';
+        setTimeout(async () => {
+            splash.classList.add('hidden');
+            try {
+                const profile = await Storage.getProfile();
+                if (!profile) showSetup();
+                else showApp();
+            } catch (error) {
+                console.error('Profile load failed', error);
+                showFatalError();
+            }
+        }, 400);
+    }, 2000);
+
+    window.addEventListener('hashchange', handleRoute);
+    document.addEventListener('click', (event) => {
+        const navTarget = event.target.closest('[data-nav]');
+        if (!navTarget) return;
+        event.preventDefault();
+        navigateTo(navTarget.dataset.nav);
+    });
+    setupOfflineIndicator();
+}
+
+function setupOfflineIndicator() {
+    const banner = document.createElement('div');
+    banner.className = 'offline-banner';
+    banner.innerHTML = '<i class="ph ph-wifi-slash"></i> Sem conexão — seu progresso continua sendo salvo neste dispositivo';
+    document.body.appendChild(banner);
+
+    const update = () => banner.classList.toggle('visible', !navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
+}
+
+function showFatalError() {
+    const splash = document.getElementById('splash-screen');
+    splash.classList.remove('hidden');
+    splash.innerHTML = `
+        <div class="splash-content">
+            <div class="splash-icon"><i class="ph ph-warning-circle"></i></div>
+            <h1 class="splash-title">Não foi possível carregar</h1>
+            <p class="splash-subtitle">O armazenamento local está indisponível.
+            Verifique se o navegador permite dados de sites (modo privado pode bloquear) e tente novamente.</p>
+            <button class="btn btn-primary btn-lg" id="retry-boot">Tentar novamente</button>
+        </div>
+    `;
+    splash.querySelector('#retry-boot').addEventListener('click', () => location.reload());
+}
+
+function showSetup() {
+    const setup = document.getElementById('setup-screen');
+    setup.classList.remove('hidden');
+    const nameInput = document.getElementById('setup-name');
+    const startBtn = document.getElementById('setup-start');
+
+    startBtn.addEventListener('click', async () => {
+        const name = nameInput.value.trim() || 'Jogador';
+        await Storage.createProfile(name);
+        setup.style.animation = 'fadeOut 0.4s ease forwards';
+        setTimeout(() => {
+            setup.classList.add('hidden');
+            showApp();
+        }, 400);
+    });
+
+    nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startBtn.click();
+    });
+    nameInput.focus();
+}
+
+function showApp() {
+    document.getElementById('main-content').classList.remove('hidden');
+    document.getElementById('bottom-nav').classList.remove('hidden');
+    handleRoute();
+}
+
+async function handleRoute() {
+    Utils.clearTimers();
+
+    const hash = window.location.hash.slice(1) || 'home';
+    const parts = hash.split('/');
+    const page = parts[0];
+    currentPage = page;
+    updateNav(page);
+
+    const container = getContainer();
+
+    switch (page) {
+        case 'home':        await renderHome(container); break;
+        case 'daily':       await renderDaily(container); break;
+        case 'train':
+            if (parts[1]) await renderCategoryExercises(container, parts[1]);
+            else await renderTrain(container);
+            break;
+        case 'exercise':    await renderExercise(container, parts[1], normalizeDifficulty(parts[2])); break;
+        case 'body':
+            if (parts[1] === 'hiit') await renderHIIT(container);
+            else await renderBody(container);
+            break;
+        case 'mind':
+            if (parts[1] === 'breathing') await renderBreathing(container);
+            else if (parts[1] === 'sleep') await renderSleep(container);
+            else await renderMind(container);
+            break;
+        case 'dashboard':   await renderDashboard(container); break;
+        case 'profile':     await renderProfile(container); break;
+        default:            await renderHome(container);
+    }
+}
+
+function updateNav(page) {
+    document.querySelectorAll('.nav-item').forEach(item => {
+        const itemPage = item.dataset.page;
+        item.classList.toggle('active',
+            itemPage === page ||
+            (page === 'exercise' && itemPage === 'train') ||
+            (page === 'daily' && itemPage === 'home') ||
+            (page === 'dashboard' && itemPage === 'profile')
+        );
+    });
+}
+
+function getContainer() {
+    const container = document.getElementById('page-container');
+    window.scrollTo(0, 0);
+    return container;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    init();
+});
