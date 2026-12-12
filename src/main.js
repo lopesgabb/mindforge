@@ -2,9 +2,8 @@
  * MindForge v3 — Main Application Controller
  * Handles routing, page rendering, and module orchestration
  */
-import '@phosphor-icons/web/regular';
-import '@phosphor-icons/web/bold';
-import '@phosphor-icons/web/fill';
+// Só os ícones que o app usa (gerado por scripts/build-icons.mjs).
+import './styles/icons.css';
 import * as Storage from './data/storage.js';
 import * as Utils from './core/utils.js';
 import * as Audio from './core/audio.js';

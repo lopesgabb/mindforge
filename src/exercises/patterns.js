@@ -21,13 +21,13 @@ export const patterns = [
 
             const groups = [
                 { category: 'Frutas', members: ['🍎','🍊','🍋','🍇','🍉','🍓','🍌','🍑'], intruders: ['🚗','🏠','📚','⚽','🎸','✈️','💡','🔑'] },
-                { category: 'Animais', members: ['🐱','🐶','🐰','🐻','🦊','🐸','🐵','🐼'], intruders: ['🌺','<i class="ph ph-music-note"></i>','📱','🍕','🎨','<i class="ph-fill ph-star"></i>','💎','🎲'] },
-                { category: 'Esportes', members: ['⚽','🏀','🎾','🏐','🏈','⚾','🏓','🥊'], intruders: ['🍎','📚','<i class="ph ph-music-note"></i>','🌺','🏠','🚗','💡','🔑'] },
-                { category: 'Música', members: ['<i class="ph ph-music-note"></i>','🎶','🎸','<i class="ph ph-piano-keys"></i>','🎺','<i class="ph ph-drum"></i>','🎷','🎻'], intruders: ['⚽','🍕','🚗','📚','🌺','🐱','💎','🔑'] },
-                { category: 'Transporte', members: ['🚗','🚌','✈️','🚂','🚢','🏍️','🚁','🚲'], intruders: ['🍎','<i class="ph ph-music-note"></i>','⚽','🐱','🌺','💡','📚','🎲'] },
-                { category: 'Clima', members: ['☀️','🌧️','⛈️','🌪️','❄️','🌈','⛅','🌫️'], intruders: ['🍎','🚗','⚽','🐱','<i class="ph ph-music-note"></i>','📱','💎','🔑'] },
-                { category: 'Comida', members: ['🍕','🍔','🌮','🍣','🍜','🥗','🍰','🍩'], intruders: ['⚽','<i class="ph ph-music-note"></i>','🚗','🐱','✈️','💡','📚','🌺'] },
-                { category: 'Natureza', members: ['🌺','🌸','🌻','🌷','🌹','💐','🌼','<i class="ph-fill ph-leaf"></i>'], intruders: ['🚗','⚽','<i class="ph ph-music-note"></i>','📱','🍕','💎','🐱','🔑'] }
+                { category: 'Animais', members: ['🐱','🐶','🐰','🐻','🦊','🐸','🐵','🐼'], intruders: ['🌺','🎵','📱','🍕','🎨','⭐','💎','🎲'] },
+                { category: 'Esportes', members: ['⚽','🏀','🎾','🏐','🏈','⚾','🏓','🥊'], intruders: ['🍎','📚','🎵','🌺','🏠','🚗','💡','🔑'] },
+                { category: 'Música', members: ['🎵','🎶','🎸','🎹','🎺','🥁','🎷','🎻'], intruders: ['⚽','🍕','🚗','📚','🌺','🐱','💎','🔑'] },
+                { category: 'Transporte', members: ['🚗','🚌','✈️','🚂','🚢','🏍️','🚁','🚲'], intruders: ['🍎','🎵','⚽','🐱','🌺','💡','📚','🎲'] },
+                { category: 'Clima', members: ['☀️','🌧️','⛈️','🌪️','❄️','🌈','⛅','🌫️'], intruders: ['🍎','🚗','⚽','🐱','🎵','📱','💎','🔑'] },
+                { category: 'Comida', members: ['🍕','🍔','🌮','🍣','🍜','🥗','🍰','🍩'], intruders: ['⚽','🎵','🚗','🐱','✈️','💡','📚','🌺'] },
+                { category: 'Natureza', members: ['🌺','🌸','🌻','🌷','🌹','💐','🌼','🌿'], intruders: ['🚗','⚽','🎵','📱','🍕','💎','🐱','🔑'] }
             ];
 
             function showRound() {
@@ -93,7 +93,7 @@ export const patterns = [
         name: 'Sequência Visual',
         description: 'Identifique o próximo item na sequência visual!',
         category: 'patterns',
-        icon: '<i class="ph ph-arrows-clockwise"></i>',
+        icon: '🔄',
         init(container, difficulty, onComplete) {
             const totalRounds = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
             let round = 0;
@@ -104,17 +104,17 @@ export const patterns = [
             const sequencePatterns = [
                 // Repeating AB pattern
                 { seq: ['🔴','🔵','🔴','🔵'], answer: '🔴', wrongs: ['🟢','🔵','🟡'] },
-                { seq: ['<i class="ph-fill ph-star"></i>','🌙','<i class="ph-fill ph-star"></i>','🌙'], answer: '<i class="ph-fill ph-star"></i>', wrongs: ['☀️','🌙','💫'] },
+                { seq: ['⭐','🌙','⭐','🌙'], answer: '⭐', wrongs: ['☀️','🌙','💫'] },
                 // ABC repeating
                 { seq: ['🟢','🟡','🔴','🟢','🟡'], answer: '🔴', wrongs: ['🟢','🔵','🟡'] },
                 { seq: ['🐱','🐶','🐰','🐱','🐶'], answer: '🐰', wrongs: ['🐱','🐶','🐻'] },
                 // Growing pattern
-                { seq: ['<i class="ph-fill ph-star"></i>','<i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>','<i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>'], answer: '<i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>', wrongs: ['<i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>','<i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>','<i class="ph-fill ph-star"></i>'] },
+                { seq: ['⭐','⭐⭐','⭐⭐⭐'], answer: '⭐⭐⭐⭐', wrongs: ['⭐⭐','⭐⭐⭐','⭐'] },
                 { seq: ['🔵','🔵🔵','🔵🔵🔵'], answer: '🔵🔵🔵🔵', wrongs: ['🔵','🔵🔵🔵','🔵🔵'] },
                 // Alternating with growth
                 { seq: ['🍎','🍊','🍎🍎','🍊🍊'], answer: '🍎🍎🍎', wrongs: ['🍊🍊🍊','🍎🍎','🍊'] },
                 // Shape rotation / transformation
-                { seq: ['◀️','🔼','<i class="ph-fill ph-play-circle"></i>'], answer: '🔽', wrongs: ['◀️','🔼','<i class="ph-fill ph-play-circle"></i>'] },
+                { seq: ['◀️','🔼','▶️'], answer: '🔽', wrongs: ['◀️','🔼','▶️'] },
                 { seq: ['1️⃣','2️⃣','3️⃣','4️⃣'], answer: '5️⃣', wrongs: ['6️⃣','3️⃣','1️⃣'] },
                 { seq: ['🌑','🌓','🌕'], answer: '🌗', wrongs: ['🌑','🌕','🌓'] },
                 // Color sequence
@@ -124,7 +124,7 @@ export const patterns = [
                 { seq: ['🏠','🏠🏠','🏠🏠🏠'], answer: '🏠🏠🏠🏠', wrongs: ['🏠🏠','🏠','🏠🏠🏠'] },
                 // Animal families
                 { seq: ['🐣','🐥','🐔'], answer: '🐓', wrongs: ['🐣','🐥','🐤'] },
-                { seq: ['<i class="ph ph-plant"></i>','<i class="ph-fill ph-leaf"></i>','<i class="ph-fill ph-tree"></i>'], answer: '🎄', wrongs: ['<i class="ph ph-plant"></i>','<i class="ph-fill ph-leaf"></i>','🍀'] }
+                { seq: ['🌱','🌿','🌳'], answer: '🎄', wrongs: ['🌱','🌿','🍀'] }
             ];
 
             const shuffledPatterns = utils.shuffleArray(sequencePatterns);

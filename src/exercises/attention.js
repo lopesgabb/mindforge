@@ -78,7 +78,7 @@ export const attention = [
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span><i class="ph ph-stopwatch"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
+                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
                     <span>Acertos: <span class="score-value" id="correct-count">0</span></span>
                 </div>
                 <div class="exercise-area">
@@ -145,9 +145,9 @@ export const attention = [
 
             const emojiPairs = [
                 ['😀', '😃'], ['🔵', '🟣'], ['🟢', '🟡'],
-                ['🐱', '🐶'], ['🌺', '🌸'], ['⬛', '<i class="ph ph-circle"></i>'],
-                ['🔴', '🟠'], ['👆', '<i class="ph ph-hand-pointing-down"></i>'], ['<i class="ph-fill ph-star"></i>', '🌟'],
-                ['🍎', '🍏'], ['🐻', '🐼'], ['<i class="ph ph-music-note"></i>', '🎶']
+                ['🐱', '🐶'], ['🌺', '🌸'], ['⬛', '⬜'],
+                ['🔴', '🟠'], ['👆', '👇'], ['⭐', '🌟'],
+                ['🍎', '🍏'], ['🐻', '🐼'], ['🎵', '🎶']
             ];
 
             function generateGrid() {
@@ -240,7 +240,7 @@ export const attention = [
             container.innerHTML = `
                 <div class="exercise-score-bar">
                     <span>Próximo: <span class="score-value" id="next-num">1</span></span>
-                    <span><i class="ph ph-stopwatch"></i> <span class="score-value exercise-timer" id="elapsed">0s</span></span>
+                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="elapsed">0s</span></span>
                 </div>
                 <div class="exercise-area">
                     <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Clique nos números em ordem: 1, 2, 3...</p>

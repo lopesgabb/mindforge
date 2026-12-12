@@ -16,7 +16,7 @@ export async function renderDaily(container) {
         <div class="daily-hero" style="animation: fadeInUp 0.4s ease;">
             <div class="daily-hero-icon"><i class="ph ph-calendar-blank"></i></div>
             <h2>Desafio Diário</h2>
-            <p>Complete 5 exercícios para manter sua sequência!</p>
+            <p>Complete os 5 exercícios e o enigma do dia para manter sua sequência!</p>
         </div>
         <div class="daily-progress" id="daily-progress">
             ${exercises.map((_, i) => `

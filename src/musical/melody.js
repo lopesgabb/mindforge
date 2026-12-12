@@ -162,7 +162,7 @@ export const melody = {
                         if (allCorrect) {
                             maxRound = round;
                             seqLength++;
-                            statusEl.textContent = '<i class="ph ph-check-circle"></i> Perfeito! Sequência cresce!';
+                            statusEl.innerHTML = '<i class="ph ph-check-circle"></i> Perfeito! Sequência cresce!';
                             statusEl.style.color = 'var(--green-400)';
                             setTimeout(() => showRound(), 1000);
                         } else {

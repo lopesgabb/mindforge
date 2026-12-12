@@ -10,6 +10,7 @@ db.version(1).stores({
 });
 
 const PREFIX = 'mindforge_';
+const MAX_SCORES_PER_EXERCISE = 100;
 const KEYVAL_KEYS = new Set(['profile', 'streak', 'categoryStats', 'generalStats', 'settings', 'sleepLog']);
 
 function normalizeName(name) {
@@ -24,7 +25,85 @@ function isPlainObject(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
+function toNumber(value, min, max, fallback = min) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+}
+
+/**
+ * Limpa um valor de backup importado para o formato que as telas esperam.
+ * Retorna null quando o valor não serve.
+ */
+function sanitizeKeyval(key, value) {
+    if (!isPlainObject(value)) return null;
+    switch (key) {
+        case 'profile': {
+            const xp = Math.round(toNumber(value.xp, 0, 10_000_000, 0));
+            return {
+                name: normalizeName(value.name),
+                created: typeof value.created === 'string' ? value.created : new Date().toISOString(),
+                xp,
+                level: Levels.getLevelForXP(xp).level
+            };
+        }
+        case 'streak':
+            return {
+                current: Math.round(toNumber(value.current, 0, 100_000, 0)),
+                best: Math.round(toNumber(value.best, 0, 100_000, 0)),
+                lastPlayedDate: typeof value.lastPlayedDate === 'string' && DATE_RE.test(value.lastPlayedDate)
+                    ? value.lastPlayedDate : null
+            };
+        case 'settings':
+            return {
+                ...value,
+                difficulty: [1, 2, 3].includes(Number(value.difficulty)) ? Number(value.difficulty) : 1,
+                sound: value.sound !== false
+            };
+        case 'sleepLog': {
+            const clean = {};
+            for (const [date, entry] of Object.entries(value)) {
+                if (!DATE_RE.test(date) || !isPlainObject(entry)) continue;
+                clean[date] = {
+                    bedtime: TIME_RE.test(entry.bedtime) ? entry.bedtime : '23:00',
+                    waketime: TIME_RE.test(entry.waketime) ? entry.waketime : '07:00',
+                    hours: toNumber(entry.hours, 0, 24, 0),
+                    cycles: Math.round(toNumber(entry.cycles, 0, 16, 0)),
+                    quality: Math.round(toNumber(entry.quality, 1, 5, 3)),
+                    date
+                };
+            }
+            return clean;
+        }
+        case 'categoryStats':
+        case 'generalStats': {
+            const clean = {};
+            for (const [k, v] of Object.entries(value)) {
+                if (isPlainObject(v)) {
+                    clean[k] = Object.fromEntries(
+                        Object.entries(v).map(([field, n]) => [field, toNumber(n, 0, Number.MAX_SAFE_INTEGER, 0)])
+                    );
+                } else {
+                    clean[k] = toNumber(v, 0, Number.MAX_SAFE_INTEGER, 0);
+                }
+            }
+            return clean;
+        }
+        default:
+            return null;
+    }
+}
+
 export async function initStorage() {
+    // Pede ao navegador para não apagar os dados quando faltar espaço (sem efeito se ele recusar).
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persisted()
+            .then(persisted => persisted || navigator.storage.persist())
+            .catch(() => {});
+    }
     const migrated = localStorage.getItem('mindforge_migrated');
     if (!migrated) {
         await migrateFromLocalStorage();
@@ -127,9 +206,13 @@ export async function getStreak() {
 export async function updateStreak() {
     const streak = await getStreak();
     const today = getToday();
-    const yesterday = getDateString(new Date(Date.now() - 86400000));
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = getDateString(yesterdayDate);
 
-    if (streak.lastPlayedDate === today) {
+    // Datas antigas eram gravadas em UTC: depois das 21h no Brasil já caíam no "dia seguinte".
+    // Uma data futura vinda dessa época conta como hoje, para não zerar a sequência.
+    if (streak.lastPlayedDate && streak.lastPlayedDate >= today) {
         return streak;
     }
 
@@ -160,11 +243,10 @@ export async function addScore(exerciseId, scoreData) {
     });
     
     const count = await db.scores.where('exerciseId').equals(exerciseId).count();
-    if (count > 100) {
-        const oldest = await db.scores.where('exerciseId').equals(exerciseId).orderBy('date').first();
-        if (oldest && oldest.id) {
-            await db.scores.delete(oldest.id);
-        }
+    if (count > MAX_SCORES_PER_EXERCISE) {
+        const sorted = await db.scores.where('exerciseId').equals(exerciseId).sortBy('date');
+        const excess = sorted.slice(0, count - MAX_SCORES_PER_EXERCISE).map(s => s.id).filter(Boolean);
+        if (excess.length > 0) await db.scores.bulkDelete(excess);
     }
 }
 
@@ -269,8 +351,15 @@ export function getToday() {
     return getDateString(new Date());
 }
 
+/**
+ * Data no fuso do aparelho (AAAA-MM-DD). Antes usava toISOString(), que é UTC,
+ * e o dia virava às 21h no horário de Brasília.
+ */
 export function getDateString(date) {
-    return date.toISOString().split('T')[0];
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
 }
 
 export async function clearAll() {
@@ -294,21 +383,26 @@ export async function importData(data) {
     if (Array.isArray(data.keyval)) {
         const keyval = data.keyval
             .filter(item => isPlainObject(item) && KEYVAL_KEYS.has(item.key))
-            .map(item => {
-                if (item.key === 'profile' && isPlainObject(item.value)) {
-                    return { ...item, value: { ...item.value, name: normalizeName(item.value.name) } };
-                }
-                return item;
-            });
+            .map(item => ({ key: item.key, value: sanitizeKeyval(item.key, item.value) }))
+            .filter(item => item.value !== null);
         if (keyval.length > 0) await db.keyval.bulkPut(keyval);
     }
 
     if (Array.isArray(data.scores)) {
-        const scores = data.scores.filter(item =>
-            isPlainObject(item) &&
-            typeof item.exerciseId === 'string' &&
-            Number.isFinite(Number(item.score))
-        );
+        const scores = data.scores
+            .filter(item =>
+                isPlainObject(item) &&
+                typeof item.exerciseId === 'string' &&
+                Number.isFinite(Number(item.score))
+            )
+            .map(item => ({
+                ...(Number.isInteger(item.id) ? { id: item.id } : {}),
+                exerciseId: item.exerciseId.slice(0, 64),
+                score: toNumber(item.score, 0, 100, 0),
+                difficulty: [1, 2, 3].includes(Number(item.difficulty)) ? Number(item.difficulty) : 1,
+                time: toNumber(item.time, 0, 86_400, 0),
+                date: typeof item.date === 'string' ? item.date : new Date().toISOString()
+            }));
         if (scores.length > 0) await db.scores.bulkPut(scores);
     }
 
@@ -316,7 +410,7 @@ export async function importData(data) {
         const daily = data.daily.filter(item =>
             isPlainObject(item) &&
             typeof item.dateStr === 'string' &&
-            /^\d{4}-\d{2}-\d{2}$/.test(item.dateStr)
+            DATE_RE.test(item.dateStr)
         );
         if (daily.length > 0) await db.daily.bulkPut(daily);
     }

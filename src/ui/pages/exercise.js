@@ -52,7 +52,7 @@ export function showExerciseResults(container, exercise, result, xp, difficulty)
             <div class="results-title">${title}</div>
             <div class="results-score">${result.score}</div>
             <div class="results-detail">${result.detail}</div>
-            ${result.time ? `<div class="results-detail"><i class="ph ph-stopwatch"></i> ${result.time}s</div>` : ''}
+            ${result.time ? `<div class="results-detail"><i class="ph ph-timer"></i> ${result.time}s</div>` : ''}
             <div class="results-xp">+${xp} XP <i class="ph ph-lightning"></i></div>
             <div class="results-actions">
                 <button class="btn btn-primary btn-block" id="replay-exercise">Jogar Novamente <i class="ph ph-arrows-clockwise"></i></button>

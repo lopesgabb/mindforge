@@ -41,7 +41,7 @@ export const hiit = {
             <div class="exercise-list" style="animation: fadeInUp 0.5s ease;">
                 ${this.presets.map((p, i) => `
                     <div class="exercise-item" data-preset="${i}">
-                        <span class="exercise-item-icon"><i class="ph ph-stopwatch"></i></span>
+                        <span class="exercise-item-icon"><i class="ph ph-timer"></i></span>
                         <div class="exercise-item-info">
                             <div class="exercise-item-name">${p.name}</div>
                             <div class="exercise-item-desc">${p.work}s esforço / ${p.rest}s descanso — ${p.rounds} rounds — ${p.desc}</div>

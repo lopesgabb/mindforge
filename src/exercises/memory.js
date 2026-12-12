@@ -184,7 +184,7 @@ export const memory = [
                 if (color === sequence[playerIndex]) {
                     playerIndex++;
                     if (playerIndex === sequence.length) {
-                        statusEl.textContent = 'Correto! <i class="ph-fill ph-sparkle"></i>';
+                        statusEl.innerHTML = 'Correto! <i class="ph-fill ph-sparkle"></i>';
                         utils.registerTimer(setTimeout(() => startRound(), 1000));
                     }
                 } else {

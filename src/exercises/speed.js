@@ -69,7 +69,7 @@ export const speed = [
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span><i class="ph ph-stopwatch"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
+                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
                     <span>Acertos: <span class="score-value" id="correct-count">0</span></span>
                 </div>
                 <div class="exercise-area">
@@ -131,7 +131,7 @@ export const speed = [
             let correctCount = 0;
             let totalCount = 0;
             let timerInterval = null;
-            const items = ['🍎','🍊','🍋','🍇','🍉','🍓','🫐','🥝','<i class="ph-fill ph-star"></i>','🌙','☀️','❤️','💎','<i class="ph ph-fire"></i>','<i class="ph ph-music-note"></i>','<i class="ph ph-target"></i>'];
+            const items = ['🍎','🍊','🍋','🍇','🍉','🍓','🫐','🥝','⭐','🌙','☀️','❤️','💎','🔥','🎵','🎯'];
             const startTime = Date.now();
 
             function generatePair() {
@@ -160,7 +160,7 @@ export const speed = [
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span><i class="ph ph-stopwatch"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
+                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
                     <span>Acertos: <span class="score-value" id="correct-count">0</span></span>
                 </div>
                 <div class="exercise-area">

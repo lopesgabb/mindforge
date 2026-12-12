@@ -8,6 +8,8 @@ export default defineConfig({
   build: {
     target: 'esnext',
     outDir: 'dist',
+    // Fontes nunca viram data: URL, porque a CSP (font-src 'self') bloquearia.
+    assetsInlineLimit: (filePath) => (/\.(woff2?|ttf)$/.test(filePath) ? false : undefined),
   },
   plugins: [
     VitePWA({

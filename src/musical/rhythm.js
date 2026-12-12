@@ -9,7 +9,7 @@ export const rhythm = {
     name: 'Desafio de Ritmo',
     description: 'Ouça o padrão rítmico e reproduza tocando na tela. Treina processamento auditivo e coordenação motora.',
     category: 'musical',
-    icon: '<i class="ph ph-drum"></i>',
+    icon: '<i class="ph ph-metronome"></i>',
     init(container, difficulty, onComplete) {
         const totalRounds = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
         let round = 0;
@@ -73,7 +73,7 @@ export const rhythm = {
                         transition: transform 0.1s, box-shadow 0.1s;
                         box-shadow: var(--shadow-glow);
                         opacity: 0.4; pointer-events: none;
-                    "><i class="ph ph-drum"></i></div>
+                    "><i class="ph ph-metronome"></i></div>
                     <div id="rhythm-beats" style="display: flex; gap: 4px; margin-top: var(--sp-lg); min-height: 20px; justify-content: center;"></div>
                 </div>
             `;
@@ -169,7 +169,7 @@ export const rhythm = {
 
                     if (isCorrect) {
                         correct++;
-                        statusEl.textContent = '<i class="ph ph-check-circle"></i> Perfeito!';
+                        statusEl.innerHTML = '<i class="ph ph-check-circle"></i> Perfeito!';
                         statusEl.style.color = 'var(--green-400)';
                     } else {
                         statusEl.textContent = `❌ Erro médio: ${Math.round(avgError)}ms`;
