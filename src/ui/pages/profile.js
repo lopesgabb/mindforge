@@ -198,6 +198,7 @@ export async function renderProfile(container) {
             <button class="agora-setting danger" id="reset-btn"><span>Apagar tudo</span><span class="state">→</span></button>
         </div>
 
+        <p class="site-links"><a href="sobre/">Como funciona</a> · <a href="exercicios/">Exercícios</a> · <a href="privacidade/">Privacidade</a></p>
         <p class="disclaimer-text">${DISCLAIMER}</p>
     `;
 
