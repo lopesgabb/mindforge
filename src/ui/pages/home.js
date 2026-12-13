@@ -59,7 +59,7 @@ export async function renderHome(container) {
         </header>
 
         <svg class="agora-plate" viewBox="0 0 390 300" role="img" aria-label="${escapeHTML(areas.map(a => `${a.label}: carga ${a.level}`).join(', '))}">
-            <image href="/img/busto.webp" x="120" y="-12" width="260" height="312"/>
+            <image href="${import.meta.env.BASE_URL}img/busto.webp" x="120" y="-12" width="260" height="312"/>
             <g fill="none" stroke="#1A1816" stroke-width="0.9">
                 ${areas.map(a => `<path d="M16 ${a.top + 46} H${Math.min(a.dot[0] - 30, 236)} L${a.dot[0]} ${a.dot[1]}"/>`).join('')}
             </g>
