@@ -4,7 +4,7 @@ import { INTRUSO, intrusoTier } from '../content/intruso.js';
 import { generateSequence, sequenceTier, itemKey } from '../content/sequences.js';
 import { figureGroup } from '../ui/figures.js';
 /**
- * Mentis: exercícios de padrões
+ * Nous: exercícios de padrões
  * 1. Intruso (Odd One Out)
  * 2. Sequência Visual (Visual Sequence)
  * 3. Padrão de Cores (Color Pattern)

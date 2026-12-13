@@ -1,4 +1,4 @@
-# Mentis (código: mindforge)
+# Nous (repositório: mindforge)
 
 App web instalável (PWA) de treino mental. Roda inteiro no aparelho: os dados ficam no IndexedDB do navegador, sem servidor nem conta.
 

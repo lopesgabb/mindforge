@@ -8,7 +8,7 @@ const BRONZE = '#8A5A22';
 const RIGHT = '#2E6B3F';
 const WRONG = '#A63A2B';
 /**
- * MindForge — MOT (Multiple Object Tracking)
+ * Nous: MOT (Multiple Object Tracking)
  * Train divided attention by tracking specific moving objects among distractors.
  */
 

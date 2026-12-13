@@ -1,7 +1,7 @@
 import * as Storage from '../data/storage.js';
 import { toRoman } from '../ui/roman.js';
 /**
- * Mentis: registro de sono (horas, ciclos e qualidade da noite).
+ * Nous: registro de sono (horas, ciclos e qualidade da noite).
  */
 
 export const sleep = {

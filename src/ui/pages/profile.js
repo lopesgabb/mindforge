@@ -1,5 +1,5 @@
 /**
- * Mentis: progresso (cargas, semana, láureas) e perfil (nome, som, dados)
+ * Nous: progresso (cargas, semana, láureas) e perfil (nome, som, dados)
  */
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
@@ -229,7 +229,7 @@ export async function renderProfile(container) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `mentis-backup-${Storage.getToday()}.json`;
+        a.download = `nous-backup-${Storage.getToday()}.json`;
         a.click();
         URL.revokeObjectURL(url);
     });
@@ -258,7 +258,7 @@ export async function renderProfile(container) {
                 console.error('Import failed', error);
                 await showConfirmModal({
                     title: 'Falha na importação',
-                    message: 'O arquivo não é um backup válido do Mentis.',
+                    message: 'O arquivo não é um backup válido do Nous.',
                     confirmText: 'OK'
                 });
             }

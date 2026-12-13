@@ -1,6 +1,6 @@
 import { rhythmParams, levelForDifficulty } from '../training/params.js';
 /**
- * MindForge — Rhythm Challenge
+ * Nous: Rhythm Challenge
  * Tap-based rhythm game using Web Audio API for beat generation.
  */
 import * as Audio from '../core/audio.js';

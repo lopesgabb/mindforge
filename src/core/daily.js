@@ -1,5 +1,5 @@
 /**
- * Mentis: treino do dia
+ * Nous: treino do dia
  */
 import * as Storage from '../data/storage.js';
 import { CATALOG as Exercises } from '../exercises/catalog.js';

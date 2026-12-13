@@ -1,5 +1,5 @@
 /**
- * Figuras do Mentis: formas geométricas em traço de tinta, no lugar dos emojis.
+ * Figuras do Nous: formas geométricas em traço de tinta, no lugar dos emojis.
  * São os estímulos clássicos de testes visuais (forma × preenchimento), legíveis
  * no fundo de pedra e iguais em qualquer aparelho.
  *

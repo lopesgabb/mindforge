@@ -1,5 +1,5 @@
 /**
- * Mentis — Exercise Host Page
+ * Nous: Exercise Host Page
  */
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';

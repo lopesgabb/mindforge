@@ -1,5 +1,5 @@
 /**
- * Mentis: janelas de diálogo
+ * Nous: janelas de diálogo
  */
 
 export { escapeHTML } from '../core/utils.js';

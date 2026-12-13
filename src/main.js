@@ -1,5 +1,5 @@
 /**
- * Mentis: controle do app (rotas, páginas e módulos)
+ * Nous: controle do app (rotas, páginas e módulos)
  */
 // Só os ícones que o app usa (gerado por scripts/build-icons.mjs).
 import './styles/fonts.css';
@@ -65,7 +65,7 @@ function showMemoryOnlyNotice() {
     const note = document.createElement('div');
     note.className = 'memory-note';
     note.setAttribute('role', 'status');
-    note.textContent = 'Este navegador não deixa o Mentis salvar aqui. Você pode treinar, mas o progresso some ao fechar a página.';
+    note.textContent = 'Este navegador não deixa o Nous salvar aqui. Você pode treinar, mas o progresso some ao fechar a página.';
     document.body.appendChild(note);
 }
 
@@ -167,7 +167,7 @@ async function handleRoute() {
         default:            await renderHome(container);
     }
 
-    document.title = `${TITLES[page] || 'Início'} · Mentis`;
+    document.title = `${TITLES[page] || 'Início'} · Nous`;
     // Em navegação interna, leva o foco (e o leitor de tela) para o título da nova tela.
     if (!isFirstRoute) {
         const heading = container.querySelector('h1, h2');

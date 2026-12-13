@@ -2,7 +2,7 @@ import * as utils from '../core/utils.js';
 import { oddFinderParams, stroopParams, schulteParams, levelForDifficulty } from '../training/params.js';
 import { SHAPES, FILLS, figure } from '../ui/figures.js';
 /**
- * Mentis: exercícios de atenção
+ * Nous: exercícios de atenção
  * 1. Teste Stroop (Stroop Challenge)
  * 2. Encontre o Diferente (Focus Finder)
  * 3. Tabela de Schulte (Schulte Table)

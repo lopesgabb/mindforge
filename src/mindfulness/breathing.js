@@ -1,5 +1,5 @@
 /**
- * Mentis: respiração guiada.
+ * Nous: respiração guiada.
  */
 import * as Audio from '../core/audio.js';
 import * as utils from '../core/utils.js';

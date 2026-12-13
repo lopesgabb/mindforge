@@ -1,6 +1,6 @@
 import { melodyParams, levelForDifficulty } from '../training/params.js';
 /**
- * MindForge — Melody Memory
+ * Nous: Melody Memory
  * Remember and reproduce note sequences on a virtual piano.
  * Uses Web Audio API for tone synthesis.
  */

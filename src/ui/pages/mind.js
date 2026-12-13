@@ -1,5 +1,5 @@
 /**
- * Mentis: hábitos (corpo, respiração e sono)
+ * Nous: hábitos (corpo, respiração e sono)
  */
 import * as Storage from '../../data/storage.js';
 import { Mindfulness } from '../../mindfulness/index.js';

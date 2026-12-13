@@ -1,5 +1,5 @@
 /**
- * Mentis: números do painel de progresso
+ * Nous: números do painel de progresso
  */
 import * as Storage from '../data/storage.js';
 

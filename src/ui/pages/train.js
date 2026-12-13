@@ -1,5 +1,5 @@
 /**
- * Mentis: treino livre (áreas, exercícios e escolha de carga)
+ * Nous: treino livre (áreas, exercícios e escolha de carga)
  */
 import * as Storage from '../../data/storage.js';
 import { CATALOG as Exercises, loadExercise } from '../../exercises/catalog.js';

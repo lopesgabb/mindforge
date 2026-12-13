@@ -1,5 +1,5 @@
 /**
- * Mentis — Início ("prancha do pensador")
+ * Nous: Início ("prancha do pensador")
  * Busto de mármore com as cargas de cada área, o treino do dia e uma frase de um pensador antigo.
  */
 import * as Storage from '../../data/storage.js';
@@ -58,7 +58,7 @@ export async function renderHome(container) {
 
     container.innerHTML = `
         <header class="agora-top">
-            <span class="agora-brand">MENTIS</span>
+            <span class="agora-brand">NOUS</span>
             ${streak.current > 0 ? `<span class="agora-streak" title="${streakLabel}">${laurel(streakLabel).replace('</svg>', `<text x="31" y="19" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="15" font-weight="600" fill="currentColor" stroke="none">${toRoman(streak.current)}</text></svg>`)}</span>` : ''}
         </header>
 

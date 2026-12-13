@@ -7,9 +7,9 @@
 import { CATALOG } from '../src/exercises/catalog.js';
 
 export const SITE = {
-    name: 'Mentis',
+    name: 'Nous',
     tagline: 'o ginásio da mente',
-    description: 'Mentis é um ginásio da mente: treinos diários de memória, atenção e raciocínio que ficam mais difíceis conforme você evolui. Grátis, funciona offline e seus dados ficam no seu aparelho.',
+    description: 'O Nous é um ginásio da mente: treinos diários de memória, atenção e raciocínio que ficam mais difíceis conforme você evolui. Grátis, funciona offline e seus dados ficam no seu aparelho.',
     lang: 'pt-BR'
 };
 
@@ -26,17 +26,17 @@ export const AREAS = {
 export const PAGES = [
     { path: '/', title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description },
     { path: '/sobre/', title: `Como o ${SITE.name} funciona`, description: 'Carga adaptativa de 1 a 20, treino do dia, prova de entrada e o que as pesquisas dizem sobre treino cognitivo.' },
-    { path: '/exercicios/', title: `Os ${countExercises()} exercícios do ${SITE.name}`, description: 'Memória, lógica, velocidade, atenção, padrões e ritmo: todos os exercícios do Mentis, com o que cada um pede de você.' },
-    { path: '/privacidade/', title: `Privacidade no ${SITE.name}`, description: 'O que o Mentis guarda, onde guarda e como apagar. Sem conta e sem servidor: seus dados ficam no seu aparelho.' }
+    { path: '/exercicios/', title: `Os ${countExercises()} exercícios do ${SITE.name}`, description: 'Memória, lógica, velocidade, atenção, padrões e ritmo: todos os exercícios do Nous, com o que cada um pede de você.' },
+    { path: '/privacidade/', title: `Privacidade no ${SITE.name}`, description: 'O que o Nous guarda, onde guarda e como apagar. Sem conta e sem servidor: seus dados ficam no seu aparelho.' }
 ];
 
 export const FAQ = [
-    { q: 'O Mentis é grátis?', a: 'Sim. Todos os exercícios estão liberados, sem assinatura.' },
+    { q: 'O Nous é grátis?', a: 'Sim. Todos os exercícios estão liberados, sem assinatura.' },
     { q: 'Preciso criar conta?', a: 'Não. Você só informa como quer ser chamado. O progresso fica salvo no próprio aparelho, e o Perfil permite baixar uma cópia para guardar ou levar a outro aparelho.' },
     { q: 'Funciona sem internet?', a: 'Sim. Depois da primeira visita, o app abre e roda offline, e pode ser instalado na tela inicial do celular.' },
     { q: 'Quanto tempo leva por dia?', a: 'O treino do dia tem cinco exercícios e um enigma, e costuma levar de 10 a 15 minutos.' },
     { q: 'Como o app decide a dificuldade?', a: 'Cada exercício tem uma carga de 1 a 20. Com nota 85 ou mais, a carga sobe; entre 60 e 84, se mantém; abaixo de 60, desce. A prova de entrada define a carga de partida.' },
-    { q: 'Treinar a mente melhora a inteligência?', a: 'As pessoas melhoram nas tarefas que treinam. Se essa melhora passa para outras atividades do dia a dia ainda é debatido entre pesquisadores. O Mentis não promete efeito sobre doenças nem substitui acompanhamento médico.' }
+    { q: 'Treinar a mente melhora a inteligência?', a: 'As pessoas melhoram nas tarefas que treinam. Se essa melhora passa para outras atividades do dia a dia ainda é debatido entre pesquisadores. O Nous não promete efeito sobre doenças nem substitui acompanhamento médico.' }
 ];
 
 export function allExercises() {

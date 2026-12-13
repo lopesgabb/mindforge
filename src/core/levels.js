@@ -1,5 +1,5 @@
 /**
- * Mentis: níveis e XP (a escada da academia)
+ * Nous: níveis e XP (a escada da academia)
  */
 
 const LEVELS = [

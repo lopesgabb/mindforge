@@ -3,7 +3,7 @@ import * as Audio from '../core/audio.js';
 import { nbackParams } from '../training/params.js';
 
 /**
- * MindForge — Dual N-Back
+ * Nous: Dual N-Back
  * The most scientifically studied working memory exercise.
  * User monitors two simultaneous streams (position + letter)
  * and indicates matches N steps back. With opts.level (carga adaptativa), N, length

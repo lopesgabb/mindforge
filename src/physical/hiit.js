@@ -1,5 +1,5 @@
 /**
- * Mentis: cronômetro de treino intervalado (esforço e pausa).
+ * Nous: cronômetro de treino intervalado (esforço e pausa).
  */
 import * as Audio from '../core/audio.js';
 import * as utils from '../core/utils.js';

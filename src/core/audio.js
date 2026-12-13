@@ -1,5 +1,5 @@
 /**
- * MindForge — Web Audio API Engine
+ * Nous: Web Audio API Engine
  * Shared audio utilities for musical exercises, Dual N-Back, and feedback
  */
 

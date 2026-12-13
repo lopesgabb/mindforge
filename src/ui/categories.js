@@ -1,5 +1,5 @@
 /**
- * MindForge - Category Metadata & Settings Helpers
+ * Nous: Category Metadata & Settings Helpers
  */
 import { allCatalog, catalogEntry } from '../exercises/catalog.js';
 
@@ -13,7 +13,7 @@ export const CATEGORIES = {
     musical: { name: 'Ritmo e som', word: 'rhythmós', icon: '<i class="ph ph-music-note"></i>', color: '#f59e0b', desc: 'Memória auditiva e tempo: ouvir, guardar e repetir.' }
 };
 
-export const DISCLAIMER = 'O Mentis é um app de treino mental. Os exercícios se inspiram em tarefas usadas em pesquisas sobre cognição, mas não tratam nem previnem doenças e não substituem acompanhamento médico.';
+export const DISCLAIMER = 'O Nous é um app de treino mental. Os exercícios se inspiram em tarefas usadas em pesquisas sobre cognição, mas não tratam nem previnem doenças e não substituem acompanhamento médico.';
 
 export function normalizeDifficulty(value) {
     const difficulty = Number.parseInt(value, 10);

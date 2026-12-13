@@ -2,7 +2,7 @@ import * as utils from '../core/utils.js';
 import { quickMatchParams, speedMathParams, reactionParams, levelForDifficulty } from '../training/params.js';
 import { figure } from '../ui/figures.js';
 /**
- * Mentis: exercícios de velocidade
+ * Nous: exercícios de velocidade
  * 1. Cálculo Rápido
  * 2. Comparação Rápida (Quick Match)
  * 3. Reação e Freio (Go/No-Go)

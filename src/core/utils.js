@@ -1,5 +1,5 @@
 /**
- * MindForge - Core Utilities
+ * Nous: Core Utilities
  */
 
 export function shuffleArray(array) {

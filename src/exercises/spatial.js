@@ -3,7 +3,7 @@ import { rotationParams, opSpanParams, levelForDifficulty } from '../training/pa
 import { randomPolyomino, mirror, polyominoSVG } from '../content/polyomino.js';
 
 /**
- * Mentis: exercícios novos
+ * Nous: exercícios novos
  * 1. Rotação Mental: a peça girada é a mesma ou a espelhada?
  * 2. Conta e Letra: confira contas enquanto guarda letras na ordem (span complexo).
  */

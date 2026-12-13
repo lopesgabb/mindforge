@@ -1,5 +1,5 @@
 /**
- * Mentis: exercícios de memória
+ * Nous: exercícios de memória
  * 1. Cartas de Memória (Memory Cards)
  * 2. Sequência de Cores (Simon/Sequence Recall)
  * 3. Memória Numérica (Number Memory)

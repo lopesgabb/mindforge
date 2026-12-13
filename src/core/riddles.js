@@ -1,5 +1,5 @@
 /**
- * MindForge — Daily Riddles (Enigmas Diários)
+ * Nous: Daily Riddles (Enigmas Diários)
  * A selection of challenging logical riddles requiring written text answers.
  */
 

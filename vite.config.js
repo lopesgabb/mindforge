@@ -25,7 +25,7 @@ function sitePages() {
         <p class="disclaimer-text">O ${esc(SITE.name)} não trata nem previne doenças e não substitui acompanhamento médico.</p>
     </footer>`;
   return {
-    name: 'mentis-site-pages',
+    name: 'nous-site-pages',
     transformIndexHtml(html, ctx) {
       const path = ctx.path.replace(/index\.html$/, '') || '/';
       const page = PAGES.find(p => p.path === path) || PAGES[0];
@@ -75,8 +75,8 @@ export default defineConfig({
       },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'img/*.webp', 'img/*.svg'],
       manifest: {
-        name: 'Mentis: o ginásio da mente',
-        short_name: 'Mentis',
+        name: 'Nous: o ginásio da mente',
+        short_name: 'Nous',
         id: './',
         start_url: './',
         scope: './',

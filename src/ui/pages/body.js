@@ -1,5 +1,5 @@
 /**
- * Mentis: treino intervalado
+ * Nous: treino intervalado
  */
 import * as Storage from '../../data/storage.js';
 import { Physical } from '../../physical/index.js';

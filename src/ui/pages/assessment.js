@@ -1,5 +1,5 @@
 /**
- * Mentis: prova de entrada (três exercícios que definem a carga de partida).
+ * Nous: prova de entrada (três exercícios que definem a carga de partida).
  */
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';

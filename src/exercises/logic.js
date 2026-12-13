@@ -6,7 +6,7 @@ import { ANALOGIAS, analogiaTier } from '../content/analogias.js';
 import { generateNumSeq, numSeqTier } from '../content/numseq.js';
 import { figureGroup } from '../ui/figures.js';
 /**
- * Mentis: exercícios de lógica
+ * Nous: exercícios de lógica
  * 1. Sequência Numérica
  * 2. Matriz de Padrões
  * 3. Analogias
