@@ -1,7 +1,7 @@
 import * as Storage from '../data/storage.js';
+import { toRoman } from '../ui/roman.js';
 /**
- * MindForge — Sleep Tracker
- * Log sleep patterns, calculate cycles, and track quality over time.
+ * Mentis: registro de sono (horas, ciclos e qualidade da noite).
  */
 
 export const sleep = {
@@ -48,111 +48,76 @@ export const sleep = {
             ? (chartDays.filter(d => d.quality > 0).reduce((s, d) => s + d.quality, 0) / chartDays.filter(d => d.quality > 0).length).toFixed(1)
             : '—';
 
-        container.innerHTML = `
-            <div class="page-header" style="animation: fadeInUp 0.4s ease;">
-                <h1><i class="ph ph-moon"></i> Registro de Sono</h1>
-                <p>Monitore seu sono para otimizar a cognição</p>
-            </div>
+        const QUALITY = ['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo'];
+        const logged = chartDays.filter(d => d.hours > 0);
+        const chartLabel = logged.length
+            ? `Horas de sono nos últimos 14 dias: ${logged.map(d => `${d.label}, ${d.hours.toFixed(1).replace('.', ',')} h`).join('; ')}`
+            : 'Nenhuma noite registrada nos últimos 14 dias';
 
+        container.innerHTML = `
             ${!todayLog ? `
-                <div class="glass-card" style="animation: fadeInUp 0.5s ease; margin-bottom: var(--sp-xl);">
-                    <h3 style="font-family: var(--font-heading); font-weight: 700; margin-bottom: var(--sp-md);">Registrar Sono de Hoje</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-md); margin-bottom: var(--sp-md);">
-                        <div>
-                            <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:4px;">Hora de dormir</label>
-                            <input type="time" class="math-input" id="sleep-bedtime" value="23:00" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:4px;">Hora de acordar</label>
-                            <input type="time" class="math-input" id="sleep-waketime" value="07:00" style="width:100%;">
-                        </div>
+                <form class="sleep-form" id="sleep-form">
+                    <h2 class="agora-section">Como foi a noite</h2>
+                    <div class="sleep-times">
+                        <label class="sleep-field">
+                            <span>Deitou às</span>
+                            <input type="time" class="sleep-input" id="sleep-bedtime" value="23:00" required>
+                        </label>
+                        <label class="sleep-field">
+                            <span>Acordou às</span>
+                            <input type="time" class="sleep-input" id="sleep-waketime" value="07:00" required>
+                        </label>
                     </div>
-                    <div style="margin-bottom: var(--sp-md);">
-                        <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:8px;">Qualidade do sono</label>
-                        <div class="sleep-quality-selector" id="sleep-quality" style="display: flex; gap: var(--sp-sm); justify-content: center;">
-                            ${[1,2,3,4,5].map(q => `
-                                <button class="sleep-star" data-quality="${q}" style="
-                                    font-size: 2rem; padding: var(--sp-sm);
-                                    background: none; border: none; cursor: pointer;
-                                    opacity: 0.3; transition: all 0.2s;
-                                "><i class="ph-fill ph-star"></i></button>
+                    <fieldset class="sleep-quality">
+                        <legend>Qualidade do sono</legend>
+                        <div class="sleep-quality-options">
+                            ${QUALITY.map((q, i) => `
+                                <label class="sleep-quality-option">
+                                    <input type="radio" name="sleep-quality" value="${i + 1}" ${i === 2 ? 'checked' : ''}>
+                                    <span class="numeral" aria-hidden="true">${toRoman(i + 1)}</span>
+                                    <span class="word">${q}</span>
+                                </label>
                             `).join('')}
                         </div>
-                    </div>
-                    <button class="btn btn-primary btn-block" id="save-sleep">Salvar Registro</button>
-                </div>
+                    </fieldset>
+                    <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar a noite</button>
+                </form>
             ` : `
-                <div class="glass-card" style="animation: fadeInUp 0.5s ease; margin-bottom: var(--sp-xl); text-align: center;">
-                    <div style="font-size: 2rem; margin-bottom: var(--sp-sm);"><i class="ph ph-check-circle"></i></div>
-                    <p style="font-weight: 600;">Sono registrado hoje!</p>
-                    <p style="color: var(--text-secondary); font-size: var(--fs-sm);">
-                        ${todayLog.hours.toFixed(1)}h • ${todayLog.cycles} ciclos • ${'<i class="ph-fill ph-star"></i>'.repeat(todayLog.quality)}
-                    </p>
-                </div>
+                <section class="agora-load sleep-today" aria-label="Registro de hoje">
+                    <span class="agora-load-value">${todayLog.hours.toFixed(1).replace('.', ',')} h</span>
+                    <span class="agora-load-of">Noite registrada · ${todayLog.cycles} ciclos · ${QUALITY[todayLog.quality - 1] || ''}</span>
+                </section>
             `}
 
-            <div class="stat-row" style="animation: fadeInUp 0.55s ease;">
-                <div class="stat-card">
-                    <div class="stat-value" >${avgHours}</div>
-                    <div class="stat-label">Média horas</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" style="color: var(--amber-400);">${avgQuality}</div>
-                    <div class="stat-label">Média qualidade</div>
-                </div>
-            </div>
+            <dl class="agora-figures">
+                <div><dt>Média de horas</dt><dd>${String(avgHours).replace('.', ',')}</dd></div>
+                <div><dt>Qualidade média</dt><dd>${String(avgQuality).replace('.', ',')}<small> de 5</small></dd></div>
+            </dl>
 
-            <h3 class="section-title" style="animation: fadeInUp 0.6s ease;">Últimos 14 Dias</h3>
-            <div class="glass-card" style="animation: fadeInUp 0.65s ease; margin-bottom: var(--sp-xl);">
-                <div class="sleep-chart" style="display: flex; align-items: flex-end; gap: 4px; height: 120px; padding: var(--sp-sm) 0;">
-                    ${chartDays.map(d => {
-                        const h = d.hours > 0 ? Math.max(10, (d.hours / 10) * 100) : 5;
-                        const color = d.hours >= 7 ? 'var(--green-400)' : d.hours >= 5 ? 'var(--amber-400)' : d.hours > 0 ? 'var(--red-400)' : 'var(--bg-tertiary)';
-                        return `
-                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;">
-                                <div style="font-size:11px; color:var(--text-muted);">${d.hours > 0 ? d.hours.toFixed(0) + 'h' : ''}</div>
-                                <div style="width:100%; height:${h}%; background:${color}; border-radius:3px 3px 0 0; min-height:3px;"></div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-                <div style="display:flex; justify-content:space-between; margin-top:4px;">
-                    <span style="font-size:11px; color:var(--text-muted);">${chartDays[0].label}</span>
-                    <span style="font-size:11px; color:var(--text-muted);">${chartDays[chartDays.length-1].label}</span>
-                </div>
-                <div style="display:flex; gap:var(--sp-md); justify-content:center; margin-top:var(--sp-sm);">
-                    <span style="font-size:var(--fs-xs); color:var(--green-400);">● ≥7h</span>
-                    <span style="font-size:var(--fs-xs); color:var(--amber-400);">● 5-7h</span>
-                    <span style="font-size:var(--fs-xs); color:var(--red-400);">● <5h</span>
-                </div>
+            <h2 class="agora-section">Últimos 14 dias <span class="agora-count">meta: 7 h ou mais</span></h2>
+            <div class="agora-columns sleep-columns" role="img" aria-label="${chartLabel}">
+                ${chartDays.map(d => `
+                    <div class="col${d.hours > 0 && d.hours < 7 ? ' short' : ''}">
+                        <span class="xp">${d.hours > 0 ? Math.round(d.hours) : ''}</span>
+                        <span class="bar" style="height: ${d.hours > 0 ? Math.max(8, Math.min(100, (d.hours / 10) * 100)) : 2}%"></span>
+                    </div>
+                `).join('')}
+                <span class="sleep-goal" style="bottom: 70%" aria-hidden="true"></span>
             </div>
+            <div class="sleep-axis" aria-hidden="true"><span>${chartDays[0].label}</span><span>hoje</span></div>
 
-            <h3 class="section-title" style="animation: fadeInUp 0.7s ease;">Higiene do Sono</h3>
-            <div class="glass-card" style="animation: fadeInUp 0.75s ease;">
-                <div style="display:flex; flex-direction:column; gap: var(--sp-md);">
-                    ${this.hygieneTips.map((t, i) => `
-                        <div style="display:flex; align-items:baseline; gap: var(--sp-md);">
-                            <span class="agora-numeral">${['I','II','III','IV','V','VI','VII','VIII'][i]}</span>
-                            <span style="font-size: var(--fs-sm); color: var(--text-secondary); line-height:1.5;">${t.tip}</span>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
+            <h2 class="agora-section">Para dormir melhor</h2>
+            <ol class="sleep-tips">
+                ${this.hygieneTips.map((t, i) => `
+                    <li><span class="agora-numeral" aria-hidden="true">${toRoman(i + 1)}</span><span>${t.tip}</span></li>
+                `).join('')}
+            </ol>
         `;
 
-        // Quality selector
-        let selectedQuality = 3;
         if (!todayLog) {
-            container.querySelectorAll('.sleep-star').forEach(star => {
-                star.addEventListener('click', () => {
-                    selectedQuality = parseInt(star.dataset.quality);
-                    container.querySelectorAll('.sleep-star').forEach((s, i) => {
-                        s.style.opacity = i < selectedQuality ? '1' : '0.3';
-                    });
-                });
-            });
-
-            container.querySelector('#save-sleep').addEventListener('click', async () => {
+            container.querySelector('#sleep-form').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const selectedQuality = Number(container.querySelector('input[name="sleep-quality"]:checked')?.value) || 3;
                 const bedtime = container.querySelector('#sleep-bedtime').value;
                 const waketime = container.querySelector('#sleep-waketime').value;
 

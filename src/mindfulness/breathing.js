@@ -1,50 +1,54 @@
+/**
+ * Mentis: respiração guiada.
+ */
 import * as Audio from '../core/audio.js';
 import * as utils from '../core/utils.js';
-/**
- * MindForge — Guided Breathing
- * Animated breathing exercises for focus and mental hygiene.
- */
 
 export const breathing = {
     id: 'breathing',
-    name: 'Respiração Guiada',
+    name: 'Respiração guiada',
     description: 'Ritmos de respiração guiados para desacelerar.',
     icon: '<i class="ph ph-wind"></i>',
 
     techniques: [
         {
-            name: 'Box Breathing (4-4-4-4)',
-            desc: 'Técnica militar para foco e calma',
+            name: 'Quadrada',
+            rhythm: '4 · 4 · 4 · 4',
+            desc: 'Ritmo igual nas quatro fases. Bom para recuperar o foco antes de treinar.',
             phases: [
-                { name: 'Inspire', duration: 4, action: 'expand' },
-                { name: 'Segure', duration: 4, action: 'hold' },
-                { name: 'Expire', duration: 4, action: 'shrink' },
-                { name: 'Segure', duration: 4, action: 'hold' }
+                { name: 'Inspire', duration: 4, to: 1 },
+                { name: 'Segure', duration: 4 },
+                { name: 'Expire', duration: 4, to: 0.5 },
+                { name: 'Segure', duration: 4 }
             ]
         },
         {
-            name: 'Relaxamento (4-7-8)',
-            desc: 'Ideal antes de dormir',
+            name: 'Compasso',
+            rhythm: '5 · 5',
+            desc: 'Respiração lenta e regular, cerca de seis por minuto.',
             phases: [
-                { name: 'Inspire', duration: 4, action: 'expand' },
-                { name: 'Segure', duration: 7, action: 'hold' },
-                { name: 'Expire', duration: 8, action: 'shrink' }
+                { name: 'Inspire', duration: 5, to: 1 },
+                { name: 'Expire', duration: 5, to: 0.5 }
             ]
         },
         {
-            name: 'Foco Rápido (4-4)',
-            desc: 'Sessão rápida de concentração',
+            name: 'Suspiro duplo',
+            rhythm: '2 · 1 · 6',
+            desc: 'Duas inspirações seguidas e uma expiração longa. Para baixar a tensão em poucos ciclos.',
             phases: [
-                { name: 'Inspire', duration: 4, action: 'expand' },
-                { name: 'Expire', duration: 4, action: 'shrink' }
+                { name: 'Inspire', duration: 2, to: 0.85 },
+                { name: 'Mais um pouco', duration: 1, to: 1 },
+                { name: 'Expire devagar', duration: 6, to: 0.5 }
             ]
         },
         {
-            name: 'Energizante (2-2)',
-            desc: 'Respiração rápida para energy',
+            name: '4-7-8',
+            rhythm: '4 · 7 · 8',
+            desc: 'Expiração mais longa que a inspiração, para desacelerar antes de dormir.',
             phases: [
-                { name: 'Inspire', duration: 2, action: 'expand' },
-                { name: 'Expire', duration: 2, action: 'shrink' }
+                { name: 'Inspire', duration: 4, to: 1 },
+                { name: 'Segure', duration: 7 },
+                { name: 'Expire', duration: 8, to: 0.5 }
             ]
         }
     ],
@@ -57,155 +61,102 @@ export const breathing = {
     ],
 
     renderSelector(container, onStart) {
-        const self = this;
         container.innerHTML = `
-            <p class="agora-lead">Escolha uma técnica e quanto tempo.</p>
-            <div class="exercise-list" style="animation: fadeInUp 0.5s ease; margin-bottom: var(--sp-xl);">
-                ${this.techniques.map((t, i) => `
-                    <div class="exercise-item breathing-tech ${i === 0 ? 'selected-tech' : ''}" data-tech="${i}" aria-pressed="${i === 0}" role="button" tabindex="0">
-                        <span class="exercise-item-icon"><i class="ph ph-wind"></i></span>
-                        <div class="exercise-item-info">
-                            <div class="exercise-item-name">${t.name}</div>
-                            <div class="exercise-item-desc">${t.desc}</div>
-                        </div>
+            <form class="breath-form" id="breath-form">
+                <p class="agora-lead">Escolha um ritmo e quanto tempo. Se sentir tontura, volte a respirar normalmente.</p>
+                <fieldset class="choice-group">
+                    <legend class="agora-section">Ritmo</legend>
+                    ${this.techniques.map((t, i) => `
+                        <label class="choice-row">
+                            <input type="radio" name="breath-tech" value="${i}" ${i === 0 ? 'checked' : ''}>
+                            <span class="body">
+                                <span class="name">${t.name} <i class="word">${t.rhythm}</i></span>
+                                <span class="desc">${t.desc}</span>
+                            </span>
+                        </label>
+                    `).join('')}
+                </fieldset>
+                <fieldset class="choice-group">
+                    <legend class="agora-section">Duração</legend>
+                    <div class="sleep-quality-options choice-pills">
+                        ${this.durations.map((d, i) => `
+                            <label class="sleep-quality-option">
+                                <input type="radio" name="breath-dur" value="${i}" ${i === 0 ? 'checked' : ''}>
+                                <span class="numeral">${d.label}</span>
+                            </label>
+                        `).join('')}
                     </div>
-                `).join('')}
-            </div>
-            <h3 class="section-title" style="animation: fadeInUp 0.55s ease;">Duração</h3>
-            <div class="difficulty-selector" style="animation: fadeInUp 0.6s ease;">
-                ${this.durations.map((d, i) => `
-                    <button class="diff-btn ${i === 0 ? 'active' : ''}" data-dur="${i}">${d.label}</button>
-                `).join('')}
-            </div>
-            <button class="btn btn-primary btn-block btn-lg" id="start-breathing" style="margin-top: var(--sp-xl); animation: fadeInUp 0.65s ease;">
-                Começar <i class="ph ph-flower-lotus"></i>
-            </button>
+                </fieldset>
+                <button class="btn btn-primary btn-block btn-lg" type="submit">Começar</button>
+            </form>
         `;
 
-        let selectedTech = 0;
-        let selectedDur = 0;
-
-        container.querySelectorAll('.breathing-tech').forEach(item => {
-            item.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
-            });
-            item.addEventListener('click', () => {
-                container.querySelectorAll('.breathing-tech').forEach(i => {
-                    i.classList.remove('selected-tech');
-                    i.setAttribute('aria-pressed', 'false');
-                });
-                item.classList.add('selected-tech');
-                item.setAttribute('aria-pressed', 'true');
-                selectedTech = parseInt(item.dataset.tech);
-            });
-        });
-
-        container.querySelectorAll('.diff-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                container.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                selectedDur = parseInt(btn.dataset.dur);
-            });
-        });
-
-        container.querySelector('#start-breathing').addEventListener('click', () => {
-            onStart(self.techniques[selectedTech], self.durations[selectedDur].seconds);
+        container.querySelector('#breath-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const tech = Number(container.querySelector('input[name="breath-tech"]:checked')?.value) || 0;
+            const dur = Number(container.querySelector('input[name="breath-dur"]:checked')?.value) || 0;
+            onStart(this.techniques[tech], this.durations[dur].seconds);
         });
     },
 
     renderSession(container, technique, totalSeconds, onFinish) {
         const phases = technique.phases;
-        const cycleDuration = phases.reduce((sum, p) => sum + p.duration, 0);
-
         let elapsed = 0;
         let phaseIdx = 0;
         let phaseElapsed = 0;
         let cycles = 0;
         let interval = null;
         let active = true;
+        let scale = 0.5;
 
-        function render() {
-            const phase = phases[phaseIdx];
-            const phaseProgress = phaseElapsed / phase.duration;
-            const totalProgress = elapsed / totalSeconds;
-            const remaining = totalSeconds - elapsed;
-            const mins = Math.floor(remaining / 60);
-            const secs = remaining % 60;
-
-            // Circle size based on breathing action
-            let circleScale;
-            if (phase.action === 'expand') {
-                circleScale = 0.5 + phaseProgress * 0.5;
-            } else if (phase.action === 'shrink') {
-                circleScale = 1.0 - phaseProgress * 0.5;
-            } else {
-                circleScale = phaseIdx > 0 && phases[phaseIdx - 1].action === 'expand' ? 1.0 : 0.5;
-            }
-
-            const circleSize = 100 + circleScale * 100; // 100px to 200px
-
-            const phaseColor = phase.action === 'hold' || (phase.action !== 'expand' && phase.action !== 'shrink') ? 'var(--bronze)' : 'var(--ink)';
-
-            container.innerHTML = `
-                <div class="exercise-area" style="min-height: 80vh; min-height: 80dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                    <div style="color: var(--text-muted); font-size: var(--fs-sm); margin-bottom: var(--sp-xl);">
-                        ${mins}:${secs.toString().padStart(2, '0')} restantes • Ciclo ${cycles + 1}
+        // Montada uma vez: o círculo cresce e encolhe por transição CSS ao longo de cada fase.
+        container.innerHTML = `
+            <div class="breath-run">
+                <div class="hiit-meta"><span id="breath-left"></span><span id="breath-cycle"></span></div>
+                <div class="breath-stage">
+                    <div class="breath-circle" id="breath-circle" aria-hidden="true"></div>
+                    <div class="breath-label">
+                        <div class="breath-phase" id="breath-phase"></div>
+                        <div class="breath-count" id="breath-count" aria-hidden="true"></div>
                     </div>
-
-                    <div class="breathing-circle" style="
-                        width: ${circleSize}px;
-                        height: ${circleSize}px;
-                        border-radius: 50%;
-                        background: rgba(255, 255, 255, 0.55);
-                        border: 1px solid ${phaseColor};
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        transition: width 1s ease, height 1s ease, border-color 0.5s ease;
-                    ">
-                        <div style="text-align: center;">
-                            <div style="font-family: var(--font-heading); font-size: var(--fs-2xl); font-weight: 500; font-style: italic; color: ${phaseColor};">
-                                ${phase.name}
-                            </div>
-                            <div style="font-family: var(--font-heading); font-size: var(--fs-3xl); font-weight: 500; color: var(--text-primary); margin-top: 4px;">
-                                ${Math.ceil(phase.duration - phaseElapsed)}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="progress-bar" style="width: 200px; margin-top: var(--sp-2xl);">
-                        <div class="progress-fill" style="width: ${totalProgress * 100}%; transition: width 1s linear;"></div>
-                    </div>
-
-                    <button class="btn btn-ghost" id="stop-breathing" style="margin-top: var(--sp-xl);">
-                        Encerrar
-                    </button>
                 </div>
-            `;
+                <p class="sr-only" id="breath-live" role="status" aria-live="polite"></p>
+                <div class="agora-meter thin"><span id="breath-meter"></span></div>
+                <button type="button" class="btn btn-ghost btn-lg" id="stop-breathing">Encerrar</button>
+            </div>
+        `;
+        const el = (id) => container.querySelector(id);
+        const circle = el('#breath-circle');
 
-            container.querySelector('#stop-breathing').addEventListener('click', () => {
-                active = false;
-                clearInterval(interval);
-                onFinish(elapsed, cycles);
-            });
+        function startPhase() {
+            const phase = phases[phaseIdx];
+            if (phase.to !== undefined) scale = phase.to;
+            circle.style.transitionDuration = `${phase.duration}s`;
+            circle.style.transform = `scale(${scale})`;
+            circle.dataset.hold = phase.to === undefined ? 'true' : 'false';
+            el('#breath-phase').textContent = phase.name;
+            el('#breath-live').textContent = phase.name;
         }
+
+        function update() {
+            const phase = phases[phaseIdx];
+            const remaining = totalSeconds - elapsed;
+            el('#breath-left').textContent = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')} restantes`;
+            el('#breath-cycle').textContent = `Ciclo ${cycles + 1}`;
+            el('#breath-count').textContent = Math.ceil(phase.duration - phaseElapsed);
+            el('#breath-meter').style.width = `${(elapsed / totalSeconds) * 100}%`;
+        }
+
+        el('#stop-breathing').addEventListener('click', () => {
+            active = false;
+            clearInterval(interval);
+            onFinish(elapsed, cycles);
+        });
 
         function tick() {
             if (!active) return;
-
             elapsed++;
             phaseElapsed++;
-
-            if (phaseElapsed >= phases[phaseIdx].duration) {
-                phaseElapsed = 0;
-                phaseIdx++;
-                if (phaseIdx >= phases.length) {
-                    phaseIdx = 0;
-                    cycles++;
-                }
-                // Gentle vibration on phase change
-                Audio.vibrate(50);
-            }
 
             if (elapsed >= totalSeconds) {
                 active = false;
@@ -215,10 +166,23 @@ export const breathing = {
                 return;
             }
 
-            render();
+            if (phaseElapsed >= phases[phaseIdx].duration) {
+                phaseElapsed = 0;
+                phaseIdx++;
+                if (phaseIdx >= phases.length) {
+                    phaseIdx = 0;
+                    cycles++;
+                }
+                Audio.vibrate(50);
+                startPhase();
+            }
+            update();
         }
 
-        render();
+        circle.style.transform = 'scale(0.5)';
+        // Um quadro depois, para a primeira transição acontecer.
+        requestAnimationFrame(() => { startPhase(); update(); });
+        update();
         interval = utils.registerTimer(setInterval(tick, 1000));
     }
 };

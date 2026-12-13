@@ -1,195 +1,181 @@
 /**
- * MindForge — HIIT Timer
- * Interactive interval training timer with Tabata and custom presets.
+ * Mentis: cronômetro de treino intervalado (esforço e pausa).
  */
 import * as Audio from '../core/audio.js';
 import * as utils from '../core/utils.js';
+import { toRoman } from '../ui/roman.js';
+
+const clampInt = (value, min, max, fallback) => {
+    const n = parseInt(value, 10);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+};
 
 export const hiit = {
     id: 'hiit-timer',
-    name: 'Timer HIIT',
-    description: 'Treino intervalado de alta intensidade. Alterne períodos de esforço e descanso para máximo benefício neurotrófico.',
+    name: 'Treino intervalado',
+    description: 'Blocos curtos de esforço e pausa, sem equipamento.',
     icon: '<i class="ph ph-fire"></i>',
 
     presets: [
-        { name: 'Tabata Clássico', work: 20, rest: 10, rounds: 8, sets: 1, desc: '4 min' },
-        { name: 'HIIT Iniciante', work: 30, rest: 30, rounds: 8, sets: 1, desc: '8 min' },
-        { name: 'HIIT Intermediário', work: 40, rest: 20, rounds: 10, sets: 2, desc: '20 min' },
-        { name: 'HIIT Avançado', work: 45, rest: 15, rounds: 12, sets: 2, desc: '24 min' }
+        { name: 'Tabata', work: 20, rest: 10, rounds: 8, sets: 1 },
+        { name: 'Primeiros passos', work: 30, rest: 30, rounds: 8, sets: 1 },
+        { name: 'Intermediário', work: 40, rest: 20, rounds: 10, sets: 2 },
+        { name: 'Avançado', work: 45, rest: 15, rounds: 12, sets: 2 }
     ],
 
     exercises: [
-        { name: 'Jumping Jacks', met: 8 },
-        { name: 'Agachamentos', met: 5 },
-        { name: 'Flexões', met: 8 },
-        { name: 'Burpees', met: 10 },
-        { name: 'Mountain Climbers', met: 8 },
-        { name: 'Prancha', met: 4 },
-        { name: 'Polichinelos', met: 7 },
-        { name: 'Corrida no Lugar', met: 8 },
-        { name: 'Abdominais', met: 5 },
-        { name: 'Lunges', met: 6 }
+        { name: 'Polichinelo' },
+        { name: 'Agachamento' },
+        { name: 'Flexão' },
+        { name: 'Burpee' },
+        { name: 'Escalador' },
+        { name: 'Prancha' },
+        { name: 'Corrida parada' },
+        { name: 'Abdominal' },
+        { name: 'Afundo' },
+        { name: 'Ponte de glúteo' }
     ],
 
+    totalSeconds(p) {
+        return p.sets * (p.rounds * p.work + (p.rounds - 1) * p.rest);
+    },
+
     renderPresetSelector(container, onStart) {
-        const self = this;
+        const minutes = (p) => Math.round(this.totalSeconds(p) / 60);
         container.innerHTML = `
-            <div class="page-header" style="animation: fadeInUp 0.4s ease;">
-                <h1><i class="ph ph-fire"></i> Timer HIIT</h1>
-                <p>Escolha um treino ou crie o seu</p>
-            </div>
-            <div class="exercise-list" style="animation: fadeInUp 0.5s ease;">
+            <p class="agora-lead">Escolha um ritmo. O cronômetro avisa com som e vibração quando mudar de fase.</p>
+            <ol class="agora-index">
                 ${this.presets.map((p, i) => `
-                    <div class="exercise-item" data-preset="${i}">
-                        <span class="exercise-item-icon"><i class="ph ph-timer"></i></span>
-                        <div class="exercise-item-info">
-                            <div class="exercise-item-name">${p.name}</div>
-                            <div class="exercise-item-desc">${p.work}s esforço / ${p.rest}s descanso — ${p.rounds} rounds — ${p.desc}</div>
-                        </div>
-                        <div class="category-arrow">→</div>
-                    </div>
+                    <li>
+                        <button type="button" class="agora-index-row" data-preset="${i}">
+                            <span class="num">${toRoman(i + 1)}</span>
+                            <span class="body">
+                                <span class="name">${p.name}</span>
+                                <span class="desc">${p.work} s de esforço, ${p.rest} s de pausa, ${p.rounds} rodadas${p.sets > 1 ? ` × ${p.sets} séries` : ''}</span>
+                            </span>
+                            <span class="meta">${minutes(p)} MIN</span>
+                        </button>
+                    </li>
                 `).join('')}
-            </div>
-            <div style="margin-top: var(--sp-xl); animation: fadeInUp 0.6s ease;">
-                <h3 class="section-title">Personalizado</h3>
-                <div class="glass-card">
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--sp-md);">
-                        <div>
-                            <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:4px;">Esforço (seg)</label>
-                            <input type="number" class="math-input" id="custom-work" value="30" min="5" max="120" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:4px;">Descanso (seg)</label>
-                            <input type="number" class="math-input" id="custom-rest" value="15" min="5" max="120" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:4px;">Rounds</label>
-                            <input type="number" class="math-input" id="custom-rounds" value="8" min="1" max="20" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size: var(--fs-xs); color: var(--text-muted); display:block; margin-bottom:4px;">Séries</label>
-                            <input type="number" class="math-input" id="custom-sets" value="1" min="1" max="5" style="width:100%;">
-                        </div>
-                    </div>
-                    <button class="btn btn-primary btn-block" id="start-custom" style="margin-top: var(--sp-md);">Começar Personalizado</button>
+            </ol>
+
+            <form class="hiit-custom" id="hiit-custom">
+                <h2 class="agora-section">Do seu jeito</h2>
+                <div class="sleep-times hiit-fields">
+                    <label class="sleep-field"><span>Esforço (s)</span><input type="number" inputmode="numeric" class="sleep-input" id="custom-work" value="30" min="5" max="120" required></label>
+                    <label class="sleep-field"><span>Pausa (s)</span><input type="number" inputmode="numeric" class="sleep-input" id="custom-rest" value="15" min="5" max="120" required></label>
+                    <label class="sleep-field"><span>Rodadas</span><input type="number" inputmode="numeric" class="sleep-input" id="custom-rounds" value="8" min="1" max="20" required></label>
+                    <label class="sleep-field"><span>Séries</span><input type="number" inputmode="numeric" class="sleep-input" id="custom-sets" value="1" min="1" max="5" required></label>
                 </div>
-            </div>
+                <button class="btn btn-primary btn-block btn-lg" type="submit">Começar</button>
+            </form>
         `;
 
-        container.querySelectorAll('.exercise-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const preset = self.presets[parseInt(item.dataset.preset)];
-                onStart(preset);
-            });
+        container.querySelectorAll('[data-preset]').forEach(item => {
+            item.addEventListener('click', () => onStart(this.presets[Number(item.dataset.preset)]));
         });
 
-        container.querySelector('#start-custom').addEventListener('click', () => {
+        container.querySelector('#hiit-custom').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const val = (id) => container.querySelector(id).value;
             onStart({
-                name: 'Personalizado',
-                work: parseInt(container.querySelector('#custom-work').value) || 30,
-                rest: parseInt(container.querySelector('#custom-rest').value) || 15,
-                rounds: parseInt(container.querySelector('#custom-rounds').value) || 8,
-                sets: parseInt(container.querySelector('#custom-sets').value) || 1
+                name: 'Do seu jeito',
+                work: clampInt(val('#custom-work'), 5, 120, 30),
+                rest: clampInt(val('#custom-rest'), 5, 120, 15),
+                rounds: clampInt(val('#custom-rounds'), 1, 20, 8),
+                sets: clampInt(val('#custom-sets'), 1, 5, 1)
             });
         });
     },
 
     renderTimer(container, preset, onFinish) {
         const exercises = utils.shuffleArray([...this.exercises]);
+        const exerciseFor = (round) => exercises[(round - 1) % exercises.length].name;
 
         let currentSet = 1;
         let currentRound = 1;
-        let phase = 'countdown'; // countdown, work, rest, done
-        let timeLeft = 3; // 3 second countdown
+        let phase = 'countdown';
+        let timeLeft = 3;
         let totalTime = 0;
-        let interval = null;
         let paused = false;
+        let interval = null;
 
-        function getExercise(round) {
-            return exercises[(round - 1) % exercises.length];
+        const radius = 100;
+        const circumference = 2 * Math.PI * radius;
+
+        // A tela é montada uma vez; a cada segundo só os textos mudam (não perde o foco dos botões).
+        container.innerHTML = `
+            <div class="hiit-run" data-phase="countdown">
+                <ol class="agora-steps" aria-label="Rodadas">
+                    ${Array.from({ length: preset.rounds }, (_, i) => `<li>${toRoman(i + 1)}</li>`).join('')}
+                </ol>
+                <div class="hiit-meta"><span id="hiit-set"></span><span id="hiit-round"></span></div>
+                <div class="hiit-phase" id="hiit-phase"></div>
+                <div class="hiit-timer-circle">
+                    <svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true">
+                        <circle cx="120" cy="120" r="${radius}" fill="none" stroke="var(--line)" stroke-width="6"/>
+                        <circle id="hiit-ring" cx="120" cy="120" r="${radius}" fill="none" stroke="currentColor" stroke-width="6"
+                            stroke-dasharray="${circumference}" stroke-dashoffset="0" transform="rotate(-90 120 120)"/>
+                    </svg>
+                    <div class="hiit-time-display" id="hiit-time" aria-hidden="true"></div>
+                </div>
+                <p class="hiit-move" id="hiit-move"></p>
+                <p class="sr-only" id="hiit-live" role="status" aria-live="polite"></p>
+                <div class="agora-actions">
+                    <button type="button" class="btn btn-secondary btn-lg" id="hiit-pause">Pausar</button>
+                    <button type="button" class="btn btn-ghost btn-lg" id="hiit-stop">Encerrar</button>
+                </div>
+            </div>
+        `;
+
+        const el = (id) => container.querySelector(id);
+        const run = el('.hiit-run');
+        const steps = [...container.querySelectorAll('.agora-steps li')];
+        let lastAnnounced = '';
+
+        function update() {
+            const label = { countdown: 'Prepare-se', work: 'Esforço', rest: 'Pausa' }[phase] || 'Fim';
+            const duration = phase === 'work' ? preset.work : phase === 'rest' ? preset.rest : 3;
+            run.dataset.phase = phase;
+            el('#hiit-phase').textContent = label;
+            el('#hiit-time').textContent = timeLeft;
+            el('#hiit-ring').setAttribute('stroke-dashoffset', String(circumference * (1 - timeLeft / duration)));
+            el('#hiit-set').textContent = preset.sets > 1 ? `Série ${toRoman(currentSet)} de ${toRoman(preset.sets)}` : '';
+            el('#hiit-round').textContent = `Rodada ${currentRound} de ${preset.rounds}`;
+            const move = phase === 'rest' ? `A seguir: ${exerciseFor(currentRound + 1)}` : exerciseFor(currentRound);
+            el('#hiit-move').textContent = move;
+            steps.forEach((li, i) => {
+                li.classList.toggle('done', i + 1 < currentRound);
+                li.classList.toggle('current', i + 1 === currentRound);
+            });
+            // Leitor de tela ouve só as mudanças de fase, não cada segundo.
+            const announce = `${label}. ${move}.`;
+            if (announce !== lastAnnounced) {
+                el('#hiit-live').textContent = announce;
+                lastAnnounced = announce;
+            }
         }
 
-        function render() {
-            const ex = getExercise(currentRound);
-            const isWork = phase === 'work';
-            const isRest = phase === 'rest';
-            const isCountdown = phase === 'countdown';
+        el('#hiit-pause').addEventListener('click', () => {
+            paused = !paused;
+            el('#hiit-pause').textContent = paused ? 'Continuar' : 'Pausar';
+            el('#hiit-live').textContent = paused ? 'Pausado.' : 'Continuando.';
+        });
 
-            const phaseColor = isWork ? 'var(--red-500)' : isRest ? 'var(--green-500)' : 'var(--ink)';
-            const phaseText = isWork ? 'ESFORÇO' : isRest ? 'DESCANSO' : isCountdown ? 'PREPARE-SE' : 'FIM';
-            const totalDuration = isWork ? preset.work : isRest ? preset.rest : 3;
-            const percent = (timeLeft / totalDuration) * 100;
-
-            // SVG circle timer
-            const radius = 100;
-            const circumference = 2 * Math.PI * radius;
-            const dashoffset = circumference * (1 - percent / 100);
-
-            container.innerHTML = `
-                <div class="exercise-score-bar">
-                    <span>Série: <span class="score-value">${currentSet}/${preset.sets}</span></span>
-                    <span>Round: <span class="score-value">${currentRound}/${preset.rounds}</span></span>
-                </div>
-                <div class="exercise-area">
-                    <div class="hiit-phase" style="color: ${phaseColor}; font-weight:800; font-family: var(--font-heading); font-size: var(--fs-lg); margin-bottom: var(--sp-md);">
-                        ${phaseText}
-                    </div>
-
-                    <div class="hiit-timer-circle">
-                        <svg width="240" height="240" viewBox="0 0 240 240">
-                            <circle cx="120" cy="120" r="${radius}" fill="none" stroke="var(--line)" stroke-width="8"/>
-                            <circle cx="120" cy="120" r="${radius}" fill="none" stroke="${phaseColor}" stroke-width="8"
-                                stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"
-                                stroke-linecap="round" transform="rotate(-90 120 120)"
-                                style="transition: stroke-dashoffset 0.5s linear;"/>
-                        </svg>
-                        <div class="hiit-time-display" style="color: ${phaseColor};">
-                            ${timeLeft}
-                        </div>
-                    </div>
-
-                    ${isWork ? `
-                        <div style="margin-top: var(--sp-md); text-align:center;">
-                            
-                            <p style="font-weight: 700; margin-top: var(--sp-sm);">${ex.name}</p>
-                        </div>
-                    ` : isRest ? `
-                        <div style="margin-top: var(--sp-md); text-align:center;">
-                            <p style="color: var(--text-secondary);">Próximo: ${getExercise(currentRound + 1).name}</p>
-                        </div>
-                    ` : ''}
-
-                    <div style="display: flex; gap: var(--sp-md); margin-top: var(--sp-xl);">
-                        <button class="btn btn-secondary" id="hiit-pause">${paused ? '<i class="ph-fill ph-play-circle"></i> Continuar' : '⏸️ Pausar'}</button>
-                        <button class="btn btn-ghost" id="hiit-stop">⏹️ Parar</button>
-                    </div>
-                </div>
-            `;
-
-            container.querySelector('#hiit-pause').addEventListener('click', () => {
-                paused = !paused;
-                render();
-            });
-
-            container.querySelector('#hiit-stop').addEventListener('click', () => {
-                clearInterval(interval);
-                onFinish(totalTime);
-            });
-        }
+        el('#hiit-stop').addEventListener('click', () => {
+            clearInterval(interval);
+            onFinish(totalTime);
+        });
 
         function tick() {
             if (paused) return;
-
             timeLeft--;
             totalTime++;
 
-            if (timeLeft <= 3 && timeLeft > 0 && phase !== 'rest') {
-                Audio.playBeat(600, 0.05);
-            }
+            if (timeLeft <= 3 && timeLeft > 0 && phase !== 'rest') Audio.playBeat(600, 0.05);
 
             if (timeLeft <= 0) {
                 Audio.vibrate(200);
-
                 if (phase === 'countdown') {
                     phase = 'work';
                     timeLeft = preset.work;
@@ -208,6 +194,7 @@ export const hiit = {
                 } else if (phase === 'rest') {
                     currentRound++;
                     if (currentRound > preset.rounds) {
+                        // Fim da série: recomeça a contagem de rodadas.
                         currentRound = 1;
                         currentSet++;
                     }
@@ -216,11 +203,10 @@ export const hiit = {
                     Audio.playBeat(1000, 0.1);
                 }
             }
-
-            render();
+            update();
         }
 
-        render();
+        update();
         interval = utils.registerTimer(setInterval(tick, 1000));
     }
 };
