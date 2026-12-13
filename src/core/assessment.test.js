@@ -47,3 +47,18 @@ describe('prova de entrada', () => {
         expect(after['stroop-test'].level).toBe(6);
     });
 });
+
+describe('treino do dia', () => {
+    it('em algum dia do mês aparece um exercício de padrões', async () => {
+        const Daily = await import('./daily.js');
+        const patternIds = new Set(CATALOG.patterns.map(e => e.id));
+        let seen = false;
+        const { vi } = await import('vitest');
+        for (let d = 1; d <= 28 && !seen; d++) {
+            vi.useFakeTimers(); vi.setSystemTime(new Date(2027, 0, d, 12));
+            seen = Daily.getTodayExercises().some(e => patternIds.has(e.id));
+            vi.useRealTimers();
+        }
+        expect(seen).toBe(true);
+    });
+});

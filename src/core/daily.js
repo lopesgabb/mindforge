@@ -7,7 +7,9 @@ import { CATALOG as Exercises } from '../exercises/catalog.js';
 import { getTodayRiddle, normalizeText } from './riddles.js';
 import { escapeHTML } from './utils.js';
 
+/** Cinco séries por dia. Raciocínio alterna entre lógica e padrões visuais. */
 export const categories = ['memory', 'logic', 'speed', 'attention', 'advanced'];
+const SLOT_POOLS = { logic: ['logic', 'patterns'] };
 
 /**
  * Get today's exercises (deterministic based on date)
@@ -19,7 +21,7 @@ export function getTodayExercises() {
     const exercises = [];
 
     categories.forEach((cat, i) => {
-        const catExercises = Exercises[cat];
+        const catExercises = (SLOT_POOLS[cat] || [cat]).flatMap(c => Exercises[c] || []);
         if (catExercises && catExercises.length > 0) {
             const idx = (seed + i * 7) % catExercises.length;
             exercises.push(catExercises[idx]);
