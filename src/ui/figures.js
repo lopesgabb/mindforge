@@ -88,3 +88,11 @@ export function figureName(key) {
     const [shape, fill] = String(key).split(':');
     return `${NAMES[shape] || shape} ${FILL_NAMES[fill] || ''}`.trim();
 }
+
+/** Um item { shape, fill, rot, count } desenhado como 1 a 5 figuras juntas. */
+export function figureGroup(item, { size } = {}) {
+    const count = item.count || 1;
+    const s = size || (count > 2 ? 22 : count === 2 ? 26 : 32);
+    return Array.from({ length: count }, () =>
+        figure(item.shape, item.fill, { size: s, rotate: (item.rot || 0) % 360, label: false })).join('');
+}

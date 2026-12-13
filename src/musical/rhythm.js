@@ -172,7 +172,7 @@ export const rhythm = {
                         statusEl.innerHTML = '<i class="ph ph-check-circle"></i> Perfeito!';
                         statusEl.style.color = 'var(--green-400)';
                     } else {
-                        statusEl.textContent = `❌ Erro médio: ${Math.round(avgError)}ms`;
+                        statusEl.textContent = `Erro médio: ${Math.round(avgError)}ms`;
                         statusEl.style.color = 'var(--red-400)';
                     }
 

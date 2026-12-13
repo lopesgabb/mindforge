@@ -91,3 +91,19 @@ export function oddFinderParams(level) {
         expectedMs: Math.round(3500 - levelProgress(l) * 1200)
     };
 }
+
+/**
+ * Campo Visual: par de figuras do centro (fica mais parecido), alvo na borda
+ * a partir da carga 3, distratores a partir da 8 e cada vez mais densos.
+ */
+export function ufovParams(level) {
+    const l = Math.max(1, Math.min(20, Math.round(Number(level) || 1)));
+    const pairs = [['circle', 'square'], ['square', 'diamond'], ['circle', 'hexagon']];
+    return {
+        exposureMs: ufovExposure(l),
+        rounds: 16,
+        pair: pairs[l <= 6 ? 0 : l <= 13 ? 1 : 2],
+        peripheral: l >= 3,
+        distractorRate: l < 8 ? 0 : Math.min(1, 0.35 + (l - 8) * 0.06)
+    };
+}

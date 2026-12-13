@@ -48,3 +48,44 @@ describe('parâmetros por carga', () => {
         expect([1, 2, 3].map(levelForDifficulty)).toEqual([3, 10, 17]);
     });
 });
+
+import { generateMatrix } from './matrices.js';
+describe('Matriz de Padrões', () => {
+    it('resposta única entre opções distintas', () => {
+        for (const tier of [1, 2, 3]) for (let n = 0; n < 200; n++) {
+            const m = generateMatrix(tier);
+            const keys = m.options.map(itemKey);
+            expect(new Set(keys).size).toBe(keys.length);
+            expect(keys.length).toBeGreaterThanOrEqual(4);
+            expect(keys.filter(k => k === itemKey(m.answer)).length).toBe(1);
+        }
+    });
+});
+
+import { ANALOGIAS } from './analogias.js';
+describe('banco das Analogias', () => {
+    it('cada item tem 3 erradas diferentes da resposta e uma relação', () => {
+        for (const q of ANALOGIAS) {
+            expect(q.wrongs).toHaveLength(3);
+            expect(q.wrongs).not.toContain(q.answer);
+            expect(new Set(q.wrongs).size).toBe(3);
+            expect(q.rel).toBeTruthy();
+        }
+    });
+    it('tem itens suficientes em cada nível', () => {
+        for (const t of [1, 2, 3]) expect(ANALOGIAS.filter(q => q.tier === t).length).toBeGreaterThanOrEqual(8);
+    });
+});
+
+import { generateNumSeq } from './numseq.js';
+describe('Sequência Numérica', () => {
+    it('4 opções distintas, resposta presente, lacuna única', () => {
+        for (const tier of [1, 2, 3]) for (let n = 0; n < 300; n++) {
+            const q = generateNumSeq(tier);
+            expect(new Set(q.options).size).toBe(4);
+            expect(q.options).toContain(q.answer);
+            expect(q.shown.filter(x => x === null)).toHaveLength(1);
+            expect(q.why).toBeTruthy();
+        }
+    });
+});

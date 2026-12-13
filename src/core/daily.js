@@ -5,7 +5,7 @@ import * as Storage from '../data/storage.js';
 import { Exercises } from '../exercises/index.js';
 
 import { getTodayRiddle, normalizeText } from './riddles.js';
-import { escapeHTML } from '../ui/modals.js';
+import { escapeHTML } from './utils.js';
 
 export const categories = ['memory', 'logic', 'speed', 'attention', 'advanced'];
 

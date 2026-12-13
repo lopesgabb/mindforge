@@ -1,18 +1,9 @@
 /**
- * MindForge - Modal System & UI Helpers
+ * Mentis: janelas de diálogo
  */
 
-export function escapeHTML(str) {
-    return String(str ?? '').replace(/[&<>'"]/g, 
-        tag => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            "'": '&#39;',
-            '"': '&quot;'
-        }[tag] || tag)
-    );
-}
+export { escapeHTML } from '../core/utils.js';
+import { escapeHTML } from '../core/utils.js';
 
 export function createModal(contentHTML) {
     const overlay = document.createElement('div');

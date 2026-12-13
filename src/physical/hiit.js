@@ -19,16 +19,16 @@ export const hiit = {
     ],
 
     exercises: [
-        { name: 'Jumping Jacks', emoji: '🏃', met: 8 },
-        { name: 'Agachamentos', emoji: '🦵', met: 5 },
-        { name: 'Flexões', emoji: '<i class="ph ph-barbell"></i>', met: 8 },
-        { name: 'Burpees', emoji: '<i class="ph ph-fire"></i>', met: 10 },
-        { name: 'Mountain Climbers', emoji: '<i class="ph-fill ph-mountains"></i>', met: 8 },
-        { name: 'Prancha', emoji: '<i class="ph ph-flower-lotus"></i>', met: 4 },
-        { name: 'Polichinelos', emoji: '<i class="ph-fill ph-star"></i>', met: 7 },
-        { name: 'Corrida no Lugar', emoji: '🏃‍♂️', met: 8 },
-        { name: 'Abdominais', emoji: '<i class="ph ph-fire"></i>', met: 5 },
-        { name: 'Lunges', emoji: '🦿', met: 6 }
+        { name: 'Jumping Jacks', met: 8 },
+        { name: 'Agachamentos', met: 5 },
+        { name: 'Flexões', met: 8 },
+        { name: 'Burpees', met: 10 },
+        { name: 'Mountain Climbers', met: 8 },
+        { name: 'Prancha', met: 4 },
+        { name: 'Polichinelos', met: 7 },
+        { name: 'Corrida no Lugar', met: 8 },
+        { name: 'Abdominais', met: 5 },
+        { name: 'Lunges', met: 6 }
     ],
 
     renderPresetSelector(container, onStart) {
@@ -150,12 +150,12 @@ export const hiit = {
 
                     ${isWork ? `
                         <div style="margin-top: var(--sp-md); text-align:center;">
-                            <span style="font-size: 2.5rem;">${ex.emoji}</span>
+                            
                             <p style="font-weight: 700; margin-top: var(--sp-sm);">${ex.name}</p>
                         </div>
                     ` : isRest ? `
                         <div style="margin-top: var(--sp-md); text-align:center;">
-                            <p style="color: var(--text-secondary);">Próximo: ${getExercise(currentRound + 1).emoji} ${getExercise(currentRound + 1).name}</p>
+                            <p style="color: var(--text-secondary);">Próximo: ${getExercise(currentRound + 1).name}</p>
                         </div>
                     ` : ''}
 

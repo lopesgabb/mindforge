@@ -72,18 +72,28 @@ export const nback = {
                     </div>
                     <div class="nback-letter" id="nback-letter"></div>
                     <div class="nback-controls">
-                        <button class="btn btn-secondary nback-btn" id="btn-pos-match">
-                            <span style="font-size:1.2rem;">📍</span> Posição
+                        <button type="button" class="btn btn-secondary nback-btn" id="btn-pos-match">
+                            Mesma posição <kbd>A</kbd>
                         </button>
-                        <button class="btn btn-secondary nback-btn" id="btn-aud-match">
-                            <span style="font-size:1.2rem;">🔊</span> Som
+                        <button type="button" class="btn btn-secondary nback-btn" id="btn-aud-match">
+                            Mesmo som <kbd>L</kbd>
                         </button>
                     </div>
-                    <p class="nback-hint" id="nback-hint" style="color: var(--text-muted); font-size: var(--fs-xs); margin-top: var(--sp-sm); text-align:center;">
-                        Pressione quando posição ou som = ${n} rodada${n > 1 ? 's' : ''} atrás
+                    <p class="exercise-hint" id="nback-hint">
+                        Toque quando a posição ou a letra falada for igual à de ${n} rodada${n > 1 ? 's' : ''} atrás.
                     </p>
                 </div>
             `;
+
+            document.addEventListener('keydown', function keyHandler(e) {
+                if (!container.isConnected || !container.querySelector('#btn-pos-match')) {
+                    document.removeEventListener('keydown', keyHandler);
+                    return;
+                }
+                const k = e.key.toLowerCase();
+                if (k === 'a') container.querySelector('#btn-pos-match')?.click();
+                if (k === 'l') container.querySelector('#btn-aud-match')?.click();
+            });
 
             // Button events
             container.querySelector('#btn-pos-match').addEventListener('click', () => {

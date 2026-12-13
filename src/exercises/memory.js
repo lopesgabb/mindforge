@@ -113,7 +113,7 @@ export const memory = [
         name: 'Sequência de Cores',
         description: 'Repita a sequência que acende. Ela ganha um passo a cada rodada.',
         category: 'memory',
-        icon: '🟢',
+        icon: '',
         init(container, difficulty, onComplete, opts = {}) {
             const colors = ['red', 'blue', 'green', 'yellow'];
             let sequence = [];
@@ -223,7 +223,7 @@ export const memory = [
         name: 'Memória Numérica',
         description: 'Guarde o número que aparece e digite-o de volta. Cada acerto traz um dígito a mais.',
         category: 'memory',
-        icon: '🔢',
+        icon: '',
         init(container, difficulty, onComplete, opts = {}) {
             const levelParams = opts.level ? numberMemoryParams(opts.level) : null;
             let digits = levelParams ? levelParams.startDigits : difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;

@@ -2,7 +2,7 @@ import * as utils from '../core/utils.js';
 import { levelForDifficulty } from '../training/params.js';
 import { INTRUSO, intrusoTier } from '../content/intruso.js';
 import { generateSequence, sequenceTier, itemKey } from '../content/sequences.js';
-import { figure } from '../ui/figures.js';
+import { figureGroup } from '../ui/figures.js';
 /**
  * Mentis: exercícios de padrões
  * 1. Intruso (Odd One Out)
@@ -98,9 +98,7 @@ export const patterns = [
             let correct = 0;
             const startTime = Date.now();
 
-            const cell = (item) => `<span class="seq-cell">${
-                Array.from({ length: item.count }, () => figure(item.shape, item.fill, { size: item.count > 2 ? 22 : 30, rotate: item.rot % 360, label: false })).join('')
-            }</span>`;
+            const cell = (item) => `<span class="seq-cell">${figureGroup(item)}</span>`;
 
             function showRound() {
                 if (round >= totalRounds) {
@@ -157,7 +155,7 @@ export const patterns = [
         name: 'Padrão de Cores',
         description: 'Guarde o desenho de cores na grade e refaça-o de memória.',
         category: 'patterns',
-        icon: '🎨',
+        icon: '',
         init(container, difficulty, onComplete) {
             const gridSize = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
             const totalRounds = difficulty === 1 ? 5 : difficulty === 2 ? 6 : 7;
@@ -239,7 +237,7 @@ export const patterns = [
                                     <div class="palette-color ${i === 0 ? 'active' : ''}" data-color="${c}" style="background: ${c};"></div>
                                 `).join('')}
                             </div>
-                            <button class="btn btn-primary" id="check-pattern" style="margin-top: var(--sp-lg);">Verificar ✓</button>
+                            <button class="btn btn-primary" id="check-pattern" style="margin-top: var(--sp-lg);">Verificar</button>
                         </div>
                     `;
 

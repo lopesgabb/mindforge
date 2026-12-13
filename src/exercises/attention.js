@@ -14,7 +14,7 @@ export const attention = [
         name: 'Teste Stroop',
         description: 'A palavra diz uma cor e a tinta mostra outra. Responda a cor da tinta e ignore a palavra.',
         category: 'attention',
-        icon: '🎨',
+        icon: '',
         init(container, difficulty, onComplete) {
             const timeLimit = difficulty === 1 ? 45 : difficulty === 2 ? 40 : 35;
             let timeLeft = timeLimit;
@@ -231,7 +231,7 @@ export const attention = [
         name: 'Tabela de Schulte',
         description: 'Toque os números de 1 a 25 em ordem, com o olhar fixo no centro.',
         category: 'attention',
-        icon: '🔢',
+        icon: '',
         init(container, difficulty, onComplete) {
             const gridSize = difficulty === 1 ? 4 : 5; // 4x4=16 or 5x5=25
             const totalNumbers = gridSize * gridSize;

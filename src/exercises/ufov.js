@@ -1,10 +1,25 @@
 import * as utils from '../core/utils.js';
-import { ufovExposure } from '../training/params.js';
+import { ufovParams, levelForDifficulty } from '../training/params.js';
+import { figure, figureName } from '../ui/figures.js';
+
 /**
- * MindForge — UFOV (Useful Field of View) Training
- * Based on the ACTIVE clinical study. Train speed of processing
- * by identifying center objects while locating peripheral targets.
+ * Campo Visual (UFOV): num relance, dizer qual figura estava no centro e onde
+ * surgiu o alvo na borda. Uma máscara apaga a imagem logo depois, e o tempo de
+ * exposição se ajusta a cada resposta (desce quando acerta, sobe quando erra).
  */
+
+// 8 posições em volta do centro, na ordem da grade 3 × 3 (o meio fica vazio).
+const POSITIONS = [
+    { angle: 315, cell: 0, name: 'em cima, à esquerda' },
+    { angle: 0, cell: 1, name: 'em cima' },
+    { angle: 45, cell: 2, name: 'em cima, à direita' },
+    { angle: 270, cell: 3, name: 'à esquerda' },
+    { angle: 90, cell: 5, name: 'à direita' },
+    { angle: 225, cell: 6, name: 'embaixo, à esquerda' },
+    { angle: 180, cell: 7, name: 'embaixo' },
+    { angle: 135, cell: 8, name: 'embaixo, à direita' }
+];
+const RADIUS = 38; // % do campo
 
 export const ufov = {
     id: 'ufov-training',
@@ -13,175 +28,131 @@ export const ufov = {
     category: 'advanced',
     icon: '<i class="ph ph-eye"></i>',
     init(container, difficulty, onComplete, opts = {}) {
-        const totalRounds = difficulty === 1 ? 15 : difficulty === 2 ? 20 : 25;
+        const p = ufovParams(opts.level || levelForDifficulty(difficulty));
+        const MIN = 34;
+        const MAX = 400;
+        let exposure = p.exposureMs;
         let round = 0;
         let correct = 0;
-        let exposureTime = opts.level
-            ? ufovExposure(opts.level)
-            : difficulty === 1 ? 250 : difficulty === 2 ? 180 : 120; // ms
-        const minExposure = 32; // ~2 frames at 60fps
         const startTime = Date.now();
 
-        const centerObjects = ['🚗', '🚛'];
-        const peripheralPositions = [
-            { label: '↑', angle: 0 },
-            { label: '↗', angle: 45 },
-            { label: '→', angle: 90 },
-            { label: '↘', angle: 135 },
-            { label: '↓', angle: 180 },
-            { label: '↙', angle: 225 },
-            { label: '←', angle: 270 },
-            { label: '↖', angle: 315 }
-        ];
+        const place = (angle) => {
+            const rad = (angle - 90) * Math.PI / 180;
+            return `left:${50 + Math.cos(rad) * RADIUS}%;top:${50 + Math.sin(rad) * RADIUS}%`;
+        };
+
+        function finish() {
+            const time = Math.round((Date.now() - startTime) / 1000);
+            onComplete({
+                score: Math.round((correct / p.rounds) * 100),
+                correct,
+                total: p.rounds,
+                time,
+                detail: `${correct} de ${p.rounds} · exposição final ${exposure} ms`
+            });
+        }
+
+        function adjust(right) {
+            exposure = right ? Math.max(MIN, exposure - 12) : Math.min(MAX, exposure + 24);
+        }
 
         function showRound() {
-            if (round >= totalRounds) {
-                const time = Math.round((Date.now() - startTime) / 1000);
-                const score = Math.round((correct / totalRounds) * 100);
-                return onComplete({
-                    score,
-                    correct,
-                    total: totalRounds,
-                    time,
-                    detail: `${correct}/${totalRounds} | Exposição: ${exposureTime}ms`
-                });
-            }
-
+            if (round >= p.rounds) return finish();
             round++;
-            const centerObj = centerObjects[Math.floor(Math.random() * 2)];
-            const targetPos = Math.floor(Math.random() * 8);
-            const includePeripheral = difficulty >= 2 || round > 5;
-            const includeDistractors = difficulty >= 3 || round > 10;
+            const center = p.pair[Math.floor(Math.random() * 2)];
+            const target = Math.floor(Math.random() * POSITIONS.length);
 
-            // Phase 1: Show stimulus
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                    <span>Exposição: <span class="score-value" >${exposureTime}ms</span></span>
+                    <span>Rodada <span class="score-value">${round}/${p.rounds}</span></span>
+                    <span>Exposição <span class="score-value">${exposure} ms</span></span>
                 </div>
                 <div class="exercise-area">
-                    <div class="ufov-field" id="ufov-field">
-                        <div class="ufov-center" id="ufov-center">${centerObj}</div>
-                        ${includePeripheral ? peripheralPositions.map((p, i) => {
-                            const r = 130;
-                            const rad = (p.angle - 90) * Math.PI / 180;
-                            const x = Math.cos(rad) * r;
-                            const y = Math.sin(rad) * r;
-                            const isTarget = i === targetPos;
-                            const isDistractor = includeDistractors && !isTarget && Math.random() > 0.5;
-                            const content = isTarget ? '<i class="ph-fill ph-star"></i>' : isDistractor ? '△' : '';
-                            return `<div class="ufov-peripheral" style="transform: translate(${x}px, ${y}px);" data-pos="${i}">${content}</div>`;
-                        }).join('') : ''}
+                    <div class="ufov-field" id="ufov-field" aria-hidden="true">
+                        <span class="ufov-fix">+</span>
                     </div>
+                    <div id="ufov-ask"></div>
                 </div>
             `;
+            const field = container.querySelector('#ufov-field');
 
-            // Hide after exposure time
+            // Ponto de fixação por 500 ms, depois o estímulo.
             utils.registerTimer(setTimeout(() => {
-                const field = container.querySelector('#ufov-field');
-                if (!field) return;
-
-                // Mask the field
                 field.innerHTML = `
-                    <div class="ufov-mask">
-                        <div style="font-size: 3rem;"><i class="ph ph-target"></i></div>
-                    </div>
+                    <span class="ufov-center">${figure(center, 'solid', { size: 44, label: false })}</span>
+                    ${p.peripheral ? POSITIONS.map((pos, i) => {
+                        const isTarget = i === target;
+                        const isDistractor = !isTarget && Math.random() < p.distractorRate;
+                        if (!isTarget && !isDistractor) return '';
+                        const fig = isTarget ? figure('star', 'solid', { size: 30, label: false }) : figure('triangle', 'outline', { size: 26, label: false });
+                        return `<span class="ufov-peripheral" style="${place(pos.angle)}">${fig}</span>`;
+                    }).join('') : ''}
                 `;
-
-                // Ask center question
-                showCenterQuestion(centerObj, includePeripheral, targetPos);
-            }, exposureTime));
+                // Máscara: textura de figuras que apaga a imagem da retina.
+                utils.registerTimer(setTimeout(() => {
+                    field.innerHTML = `<span class="ufov-mask">${Array.from({ length: 49 }, (_, i) =>
+                        figure(['cross', 'hexagon', 'diamond', 'arch'][i % 4], i % 3 ? 'outline' : 'half', { size: 22, rotate: (i * 37) % 360, label: false })).join('')}</span>`;
+                    utils.registerTimer(setTimeout(() => askCenter(center, target), 300));
+                }, exposure));
+            }, 500));
         }
 
-        function showCenterQuestion(correctObj, hasPeripheral, targetPos) {
-            const questionArea = document.createElement('div');
-            questionArea.className = 'ufov-question';
-            questionArea.innerHTML = `
-                <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">O que estava no centro?</p>
-                <div class="match-buttons" style="max-width: 300px;">
-                    <button class="btn btn-secondary btn-lg ufov-answer" data-answer="🚗" style="font-size: 2rem;">🚗</button>
-                    <button class="btn btn-secondary btn-lg ufov-answer" data-answer="🚛" style="font-size: 2rem;">🚛</button>
+        function askCenter(center, target) {
+            const ask = container.querySelector('#ufov-ask');
+            ask.innerHTML = `
+                <p class="exercise-prompt">Qual figura estava no centro?</p>
+                <div class="match-buttons ufov-pair">
+                    ${p.pair.map(s => `<button type="button" class="btn btn-secondary btn-lg ufov-answer" data-answer="${s}" aria-label="${figureName(s)}">${figure(s, 'solid', { size: 36, label: false })}</button>`).join('')}
                 </div>
             `;
+            ask.querySelector('.ufov-answer').focus();
+            ask.querySelectorAll('.ufov-answer').forEach(btn => btn.addEventListener('click', () => {
+                if (ask.dataset.done) return;
+                ask.dataset.done = '1';
+                const centerRight = btn.dataset.answer === center;
+                btn.classList.add(centerRight ? 'correct' : 'wrong');
+                if (!p.peripheral) {
+                    if (centerRight) correct++;
+                    adjust(centerRight);
+                    utils.registerTimer(setTimeout(showRound, 500));
+                } else {
+                    utils.registerTimer(setTimeout(() => askWhere(centerRight, target), 350));
+                }
+            }));
+        }
 
-            const area = container.querySelector('.exercise-area');
-            area.appendChild(questionArea);
-
-            let centerCorrect = false;
-            questionArea.querySelectorAll('.ufov-answer').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    centerCorrect = btn.dataset.answer === correctObj;
-
-                    if (centerCorrect) {
-                        btn.style.borderColor = 'var(--green-500)';
-                        btn.style.background = 'rgba(46,107,63,0.15)';
-                    } else {
-                        btn.style.borderColor = 'var(--red-500)';
-                        btn.style.background = 'rgba(166,58,43,0.15)';
-                    }
-
-                    if (hasPeripheral) {
-                        utils.registerTimer(setTimeout(() => showPeripheralQuestion(centerCorrect, targetPos), 400));
-                    } else {
-                        if (centerCorrect) {
-                            correct++;
-                            exposureTime = Math.max(minExposure, exposureTime - 10);
-                        } else {
-                            exposureTime = Math.min(400, exposureTime + 20);
-                        }
-                        utils.registerTimer(setTimeout(() => showRound(), 500));
-                    }
-                });
+        function askWhere(centerRight, target) {
+            const ask = container.querySelector('#ufov-ask');
+            const cells = Array.from({ length: 9 }, (_, cell) => {
+                const i = POSITIONS.findIndex(pos => pos.cell === cell);
+                if (i < 0) return '<span class="ufov-answer-mid" aria-hidden="true">+</span>';
+                return `<button type="button" class="ufov-answer-pos" data-pos="${i}" aria-label="${POSITIONS[i].name}"></button>`;
+            }).join('');
+            ask.innerHTML = `
+                <p class="exercise-prompt">Onde estava a estrela?</p>
+                <div class="ufov-answer-grid">${cells}</div>
+            `;
+            const grid = ask.querySelector('.ufov-answer-grid');
+            grid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.ufov-answer-pos');
+                if (!btn || grid.dataset.done) return;
+                grid.dataset.done = '1';
+                const whereRight = Number(btn.dataset.pos) === target;
+                btn.classList.add(whereRight ? 'correct' : 'wrong');
+                if (!whereRight) grid.querySelector(`[data-pos="${target}"]`)?.classList.add('correct');
+                const right = centerRight && whereRight;
+                if (right) correct++;
+                adjust(right);
+                utils.registerTimer(setTimeout(showRound, 600));
             });
         }
 
-        function showPeripheralQuestion(centerCorrect, targetPos) {
-            container.querySelector('.exercise-area').innerHTML = `
-                <p style="color: var(--text-secondary); margin-bottom: var(--sp-md); text-align:center;">Onde estava a <i class="ph-fill ph-star"></i>?</p>
-                <div class="ufov-answer-grid">
-                    ${peripheralPositions.map((p, i) => `
-                        <div class="ufov-answer-pos" data-pos="${i}">${p.label}</div>
-                    `).join('')}
-                </div>
-            `;
-
-            container.querySelectorAll('.ufov-answer-pos').forEach(pos => {
-                pos.addEventListener('click', () => {
-                    const chosen = parseInt(pos.dataset.pos);
-                    const peripheralCorrect = chosen === targetPos;
-
-                    if (peripheralCorrect) {
-                        pos.style.background = 'rgba(46,107,63,0.3)';
-                        pos.style.borderColor = 'var(--green-500)';
-                    } else {
-                        pos.style.background = 'rgba(166,58,43,0.3)';
-                        pos.style.borderColor = 'var(--red-500)';
-                        const correctEl = container.querySelector(`[data-pos="${targetPos}"]`);
-                        if (correctEl) {
-                            correctEl.style.background = 'rgba(46,107,63,0.3)';
-                            correctEl.style.borderColor = 'var(--green-500)';
-                        }
-                    }
-
-                    if (centerCorrect && peripheralCorrect) {
-                        correct++;
-                        exposureTime = Math.max(minExposure, exposureTime - 15);
-                    } else {
-                        exposureTime = Math.min(400, exposureTime + 20);
-                    }
-
-                    utils.registerTimer(setTimeout(() => showRound(), 500));
-                });
-            });
-        }
-
-        // Start
         container.innerHTML = `
-            <div class="exercise-area" style="text-align:center;">
-                <p style="font-size:var(--fs-lg); margin-bottom: var(--sp-md);">Prepare-se!</p>
-                <p style="color: var(--text-secondary);">Identifique o objeto central<br>${difficulty >= 2 ? 'e localize a <i class="ph-fill ph-star"></i> na periferia' : ''}</p>
+            <div class="exercise-area agora-ready">
+                <p class="exercise-prompt">Olhe para a cruz no meio.</p>
+                <p class="exercise-hint">A imagem dura só um instante. Diga qual figura estava no centro${p.peripheral ? ' e onde surgiu a estrela na borda' : ''}.</p>
             </div>
         `;
-        utils.registerTimer(setTimeout(() => showRound(), 1500));
+        utils.registerTimer(setTimeout(showRound, 1800));
     }
 };

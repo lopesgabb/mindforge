@@ -173,7 +173,7 @@ export const melody = {
                             const reached = startLen + maxRound;
                             const score = Math.min(100, Math.round(((reached - startLen) / (maxExpected - startLen)) * 100));
 
-                            statusEl.textContent = '❌ Sequência incorreta';
+                            statusEl.textContent = 'Sequência incorreta';
                             statusEl.style.color = 'var(--red-400)';
 
                             setTimeout(() => {

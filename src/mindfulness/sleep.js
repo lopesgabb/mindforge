@@ -11,14 +11,14 @@ export const sleep = {
     icon: '<i class="ph ph-moon"></i>',
 
     hygieneTips: [
-        { emoji: '📱', tip: 'Evite telas 1h antes de dormir — a luz azul suprime melatonina' },
-        { emoji: '🌡️', tip: 'Mantenha o quarto fresco (18-20°C) para otimizar o sono profundo' },
-        { emoji: '☕', tip: 'Sem cafeína depois das 14h — meia-vida de 5 a 6 horas' },
-        { emoji: '🕐', tip: 'Durma e acorde no mesmo horário, inclusive nos fins de semana' },
-        { emoji: '🌑', tip: 'Quarto escuro — use cortinas blackout ou máscara de dormir' },
-        { emoji: '🏃', tip: 'Exercite-se, mas termine pelo menos 3h antes de dormir' },
-        { emoji: '🍽️', tip: 'Evite refeições pesadas 2-3h antes de deitar' },
-        { emoji: '📖', tip: 'Crie um ritual: leitura, alongamento, ou meditação antes de dormir' }
+        { tip: 'Deixe as telas de lado na hora antes de dormir.' },
+        { tip: 'Mantenha o quarto fresco, por volta de 18 a 20 °C.' },
+        { tip: 'Evite cafeína à tarde: o efeito dura várias horas.' },
+        { tip: 'Durma e acorde no mesmo horário, inclusive no fim de semana.' },
+        { tip: 'Deixe o quarto escuro, com cortina ou máscara.' },
+        { tip: 'Faça exercício, mas termine umas três horas antes de deitar.' },
+        { tip: 'Prefira jantar leve nas duas ou três horas antes de deitar.' },
+        { tip: 'Crie um ritual curto: leitura, alongamento ou respiração.' }
     ],
 
     async renderMain(container) {
@@ -110,15 +110,15 @@ export const sleep = {
                         const color = d.hours >= 7 ? 'var(--green-400)' : d.hours >= 5 ? 'var(--amber-400)' : d.hours > 0 ? 'var(--red-400)' : 'var(--bg-tertiary)';
                         return `
                             <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;">
-                                <div style="font-size:9px; color:var(--text-muted);">${d.hours > 0 ? d.hours.toFixed(0) + 'h' : ''}</div>
+                                <div style="font-size:11px; color:var(--text-muted);">${d.hours > 0 ? d.hours.toFixed(0) + 'h' : ''}</div>
                                 <div style="width:100%; height:${h}%; background:${color}; border-radius:3px 3px 0 0; min-height:3px;"></div>
                             </div>
                         `;
                     }).join('')}
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-top:4px;">
-                    <span style="font-size:9px; color:var(--text-muted);">${chartDays[0].label}</span>
-                    <span style="font-size:9px; color:var(--text-muted);">${chartDays[chartDays.length-1].label}</span>
+                    <span style="font-size:11px; color:var(--text-muted);">${chartDays[0].label}</span>
+                    <span style="font-size:11px; color:var(--text-muted);">${chartDays[chartDays.length-1].label}</span>
                 </div>
                 <div style="display:flex; gap:var(--sp-md); justify-content:center; margin-top:var(--sp-sm);">
                     <span style="font-size:var(--fs-xs); color:var(--green-400);">● ≥7h</span>
@@ -130,9 +130,9 @@ export const sleep = {
             <h3 class="section-title" style="animation: fadeInUp 0.7s ease;">Higiene do Sono</h3>
             <div class="glass-card" style="animation: fadeInUp 0.75s ease;">
                 <div style="display:flex; flex-direction:column; gap: var(--sp-md);">
-                    ${this.hygieneTips.map(t => `
-                        <div style="display:flex; align-items:flex-start; gap: var(--sp-md);">
-                            <span style="font-size:1.3rem;">${t.emoji}</span>
+                    ${this.hygieneTips.map((t, i) => `
+                        <div style="display:flex; align-items:baseline; gap: var(--sp-md);">
+                            <span class="agora-numeral">${['I','II','III','IV','V','VI','VII','VIII'][i]}</span>
                             <span style="font-size: var(--fs-sm); color: var(--text-secondary); line-height:1.5;">${t.tip}</span>
                         </div>
                     `).join('')}

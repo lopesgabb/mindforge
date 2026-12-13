@@ -11,10 +11,11 @@ export function shuffleArray(array) {
     return arr;
 }
 
+/** Escapa texto para HTML, inclusive aspas (seguro dentro de atributos). */
 export function escapeHTML(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    return String(str ?? '').replace(/[&<>'"]/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[ch]);
 }
 
 export function formatTime(ms) {

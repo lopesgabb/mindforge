@@ -13,7 +13,7 @@ export const speed = [
         name: 'Matemática Rápida',
         description: 'Resolva o máximo de contas em 60 segundos, sem papel.',
         category: 'speed',
-        icon: '🧮',
+        icon: '',
         init(container, difficulty, onComplete) {
             const timeLimit = 60;
             let timeLeft = timeLimit;
