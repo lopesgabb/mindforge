@@ -6,6 +6,7 @@
  */
 
 import * as utils from '../core/utils.js';
+import { sequenceStart, numberMemoryParams, spanScore } from '../training/params.js';
 
 export const memory = [
     {
@@ -114,13 +115,13 @@ export const memory = [
         description: 'Memorize e repita a sequência de cores que acende. A sequência cresce a cada rodada!',
         category: 'memory',
         icon: '🟢',
-        init(container, difficulty, onComplete) {
+        init(container, difficulty, onComplete, opts = {}) {
             const colors = ['red', 'blue', 'green', 'yellow'];
             let sequence = [];
             let playerIndex = 0;
             let isPlaying = false;
             let round = 0;
-            const startSequenceLength = difficulty === 1 ? 2 : difficulty === 2 ? 3 : 4;
+            const startSequenceLength = opts.level ? sequenceStart(opts.level) : difficulty === 1 ? 2 : difficulty === 2 ? 3 : 4;
             const startTime = Date.now();
 
             container.innerHTML = `
@@ -191,7 +192,10 @@ export const memory = [
                     // Game over
                     const time = Math.round((Date.now() - startTime) / 1000);
                     const maxExpected = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
-                    const score = Math.min(100, Math.round((sequence.length / maxExpected) * 100));
+                    const roundsPassed = sequence.length - startSequenceLength;
+                    const score = opts.level
+                        ? spanScore(roundsPassed)
+                        : Math.min(100, Math.round((sequence.length / maxExpected) * 100));
                     statusEl.textContent = `Sequência máxima: ${sequence.length - 1}`;
 
                     utils.registerTimer(setTimeout(() => {
@@ -221,12 +225,14 @@ export const memory = [
         description: 'Memorize o número exibido e digite-o corretamente. Os números ficam mais longos!',
         category: 'memory',
         icon: '🔢',
-        init(container, difficulty, onComplete) {
-            let digits = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
+        init(container, difficulty, onComplete, opts = {}) {
+            const levelParams = opts.level ? numberMemoryParams(opts.level) : null;
+            let digits = levelParams ? levelParams.startDigits : difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
+            const firstDigits = digits;
             let round = 0;
             let maxRound = 0;
             const startTime = Date.now();
-            const showTime = difficulty === 1 ? 3000 : difficulty === 2 ? 2500 : 2000;
+            const showTime = levelParams ? levelParams.showTime : difficulty === 1 ? 3000 : difficulty === 2 ? 2500 : 2000;
 
             function generateNumber(len) {
                 let num = '';
@@ -290,10 +296,13 @@ export const memory = [
                     } else {
                         // Game over
                         const time = Math.round((Date.now() - startTime) / 1000);
-                        const maxExpectedDigits = difficulty === 1 ? 7 : difficulty === 2 ? 9 : 11;
-                        const startDigits = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
-                        const digitReached = startDigits + maxRound;
-                        const score = Math.min(100, Math.round(((digitReached - startDigits) / (maxExpectedDigits - startDigits)) * 100));
+                        const startDigits = firstDigits;
+                        const maxExpectedDigits = startDigits + 4;
+                        // Maior número lembrado certo (0 se errou o primeiro)
+                        const digitReached = maxRound > 0 ? startDigits + maxRound - 1 : 0;
+                        const score = opts.level
+                            ? spanScore(maxRound)
+                            : Math.min(100, Math.round((maxRound / (maxExpectedDigits - startDigits)) * 100));
 
                         utils.registerTimer(setTimeout(() => {
                             onComplete({
@@ -301,7 +310,7 @@ export const memory = [
                                 correct: maxRound,
                                 total: maxExpectedDigits - startDigits,
                                 time,
-                                detail: `Máximo: ${digitReached} dígitos`
+                                detail: digitReached > 0 ? `Máximo: ${digitReached} dígitos` : 'Nenhum número completo'
                             });
                         }, 500));
                     }

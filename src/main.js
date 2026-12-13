@@ -134,7 +134,7 @@ async function handleRoute() {
             if (parts[1]) await renderCategoryExercises(container, parts[1]);
             else await renderTrain(container);
             break;
-        case 'exercise':    await renderExercise(container, parts[1], normalizeDifficulty(parts[2])); break;
+        case 'exercise':    await renderExercise(container, parts[1], parts[2] === 'auto' ? 'auto' : normalizeDifficulty(parts[2])); break;
         case 'body':
             if (parts[1] === 'hiit') await renderHIIT(container);
             else await renderBody(container);

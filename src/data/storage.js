@@ -1,5 +1,6 @@
 import Dexie from 'dexie';
 import * as Levels from '../core/levels.js';
+import * as Load from '../training/load.js';
 
 export const db = new Dexie('MindForgeDB');
 
@@ -11,7 +12,7 @@ db.version(1).stores({
 
 const PREFIX = 'mindforge_';
 const MAX_SCORES_PER_EXERCISE = 100;
-const KEYVAL_KEYS = new Set(['profile', 'streak', 'categoryStats', 'generalStats', 'settings', 'sleepLog']);
+const KEYVAL_KEYS = new Set(['profile', 'streak', 'categoryStats', 'generalStats', 'settings', 'sleepLog', 'loads']);
 
 function normalizeName(name) {
     const value = String(name || 'Jogador')
@@ -92,6 +93,8 @@ function sanitizeKeyval(key, value) {
             }
             return clean;
         }
+        case 'loads':
+            return Load.sanitizeLoads(value);
         default:
             return null;
     }
@@ -337,6 +340,26 @@ export async function updateSettings(updates) {
     Object.assign(settings, updates);
     await setKV('settings', settings);
     return settings;
+}
+
+// --- Carga adaptativa por exercício ---
+
+export async function getLoads() {
+    return await getKV('loads', {});
+}
+
+export async function getLoadLevel(exerciseId) {
+    const loads = await getLoads();
+    return loads[exerciseId]?.level ?? Load.DEFAULT_LEVEL;
+}
+
+/** Registra a nota de uma partida adaptativa e devolve { before, after }. */
+export async function recordLoadResult(exerciseId, score) {
+    const loads = await getLoads();
+    const before = loads[exerciseId]?.level ?? Load.DEFAULT_LEVEL;
+    loads[exerciseId] = Load.applyResult(loads[exerciseId], score);
+    await setKV('loads', loads);
+    return { before, after: loads[exerciseId].level };
 }
 
 export async function getSleepLog() {

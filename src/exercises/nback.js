@@ -1,11 +1,13 @@
 import * as utils from '../core/utils.js';
 import * as Audio from '../core/audio.js';
+import { nbackParams } from '../training/params.js';
 
 /**
  * MindForge — Dual N-Back
  * The most scientifically studied working memory exercise.
  * User monitors two simultaneous streams (position + letter)
- * and indicates matches N steps back. Difficulty adapts dynamically.
+ * and indicates matches N steps back. With opts.level (carga adaptativa), N, length
+ * and speed come from the stored level, so the load rises across sessions.
  */
 
 export const nback = {
@@ -14,13 +16,13 @@ export const nback = {
     description: 'Monitore posição e som simultaneamente. Indique quando coincidem com N rodadas atrás. O exercício mais estudado para memória de trabalho.',
     category: 'advanced',
     icon: '<i class="ph ph-dna"></i>',
-    init(container, difficulty, onComplete) {
+    init(container, difficulty, onComplete, opts = {}) {
         const configs = {
             1: { startN: 1, totalRounds: 20, interval: 3000 },
             2: { startN: 2, totalRounds: 25, interval: 2800 },
             3: { startN: 2, totalRounds: 30, interval: 2500 }
         };
-        const config = configs[difficulty];
+        const config = opts.level ? nbackParams(opts.level) : configs[difficulty];
         const letters = ['C', 'F', 'H', 'K', 'L', 'Q', 'R', 'S', 'T'];
 
         let n = config.startN;

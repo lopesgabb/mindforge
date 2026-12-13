@@ -5,6 +5,7 @@ import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
 import * as Daily from '../../core/daily.js';
 import { CATEGORIES } from '../categories.js';
+import { levelToDifficulty, describeChange } from '../../training/load.js';
 
 export async function renderDaily(container) {
     const state = await Daily.getTodayState();
@@ -88,13 +89,19 @@ export async function launchDailyExercise(container, state, exercises, difficult
         exContainer.innerHTML = '<div id="exercise-play-area"></div>';
         const playArea = container.querySelector('#exercise-play-area');
 
-        exercise.init(playArea, difficulty, async (result) => {
+        // Carga adaptativa: o enigma não tem nível; os exercícios usam o nível guardado de cada um.
+        const adaptive = exercise.id !== 'daily-riddle';
+        const level = adaptive ? await Storage.getLoadLevel(exercise.id) : null;
+        const exDifficulty = adaptive ? levelToDifficulty(level) : difficulty;
+
+        exercise.init(playArea, exDifficulty, async (result) => {
             state.results.push({ exerciseId: exercise.id, ...result });
-            const xp = Levels.calculateXP(result.score, difficulty, true);
+            const xp = Levels.calculateXP(result.score, exDifficulty, true);
             await Storage.addXP(xp);
-            await Storage.addScore(exercise.id, { score: result.score, difficulty, time: result.time });
+            await Storage.addScore(exercise.id, { score: result.score, difficulty: exDifficulty, level, time: result.time });
             await Storage.updateCategoryStats(exercise.category, result.score);
             await Storage.updateGeneralStats(result.time, result.correct, result.total);
+            const change = adaptive ? await Storage.recordLoadResult(exercise.id, result.score) : null;
 
             exContainer.innerHTML = `
                 <div class="results-container">
@@ -103,6 +110,7 @@ export async function launchDailyExercise(container, state, exercises, difficult
                     <div class="results-score">${result.score}</div>
                     <div class="results-detail">${result.detail}</div>
                     <div class="results-xp">+${xp} XP <i class="ph ph-lightning"></i></div>
+                    ${change ? `<div class="results-detail">${describeChange(change.before, change.after)}</div>` : ''}
                     <button class="btn btn-primary btn-lg" id="next-daily">
                         ${state.currentIndex + 1 >= exercises.length ? 'Ver Resultado Final' : 'Próximo Exercício →'}
                     </button>
@@ -122,7 +130,7 @@ export async function launchDailyExercise(container, state, exercises, difficult
                 });
                 launchDailyExercise(container, state, exercises, difficulty);
             });
-        });
+        }, adaptive ? { level } : {});
     });
 }
 

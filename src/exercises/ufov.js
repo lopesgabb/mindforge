@@ -1,4 +1,5 @@
 import * as utils from '../core/utils.js';
+import { ufovExposure } from '../training/params.js';
 /**
  * MindForge — UFOV (Useful Field of View) Training
  * Based on the ACTIVE clinical study. Train speed of processing
@@ -11,11 +12,13 @@ export const ufov = {
     description: 'Identifique o objeto central e localize o alvo na periferia. Baseado no estudo clínico ACTIVE com resultados comprovados.',
     category: 'advanced',
     icon: '<i class="ph ph-eye"></i>',
-    init(container, difficulty, onComplete) {
+    init(container, difficulty, onComplete, opts = {}) {
         const totalRounds = difficulty === 1 ? 15 : difficulty === 2 ? 20 : 25;
         let round = 0;
         let correct = 0;
-        let exposureTime = difficulty === 1 ? 250 : difficulty === 2 ? 180 : 120; // ms
+        let exposureTime = opts.level
+            ? ufovExposure(opts.level)
+            : difficulty === 1 ? 250 : difficulty === 2 ? 180 : 120; // ms
         const minExposure = 32; // ~2 frames at 60fps
         const startTime = Date.now();
 
