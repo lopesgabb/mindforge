@@ -1,46 +1,50 @@
 /* ========================================
-   MindForge Design System
-   Premium dark theme with glassmorphism
+   Mentis: sistema visual "Ágora de mármore"
+   Pedra clara, serifa clássica, rótulos em mono, pílulas.
    ======================================== */
 
 /* --- CSS Variables --- */
 :root {
-    /* Minimalist Dark Colors */
-    --bg-primary: #000000;
-    --bg-secondary: #0a0a0a;
-    --bg-tertiary: #111111;
-    --bg-card: rgba(255, 255, 255, 0.02);
-    --bg-card-hover: rgba(255, 255, 255, 0.05);
-    --bg-glass: #0a0a0a;
-    --border-glass: rgba(255, 255, 255, 0.08);
-    --border-glass-strong: rgba(255, 255, 255, 0.15);
+    /* Ágora de mármore: pedra clara, tinta grafite, um toque de bronze */
+    --bg-primary: #EEEBE5;
+    --bg-secondary: #F6F4EF;
+    --bg-tertiary: #E4E0D8;
+    --bg-card: rgba(255, 255, 255, 0.55);
+    --bg-card-hover: rgba(255, 255, 255, 0.8);
+    --bg-glass: #F6F4EF;
+    --border-glass: #CFC9BE;
+    --border-glass-strong: #1A1816;
 
-    --text-primary: #f5f5f5;
-    --text-secondary: #888888;
-    --text-muted: #555555;
-    --text-accent: #ffffff; /* pure white for primary buttons/accents */
+    --ink: #1A1816;
+    --ink-soft: #3D3A35;
+    --paper: #F4F1EA;
+    --line: #CFC9BE;
+    --bronze: #8A5A22;
+    --bronze-light: #E3B877;
 
-    /* Subdued accents for correct/incorrect or sparse    /* Colors */
-    --violet-400: #a78bfa;
-    --violet-500: #8b5cf6;
-    --cyan-400: #22d3ee;
-    --cyan-500: #06b6d4;
-    --amber-400: #fbbf24;
-    --green-400: #4ade80;
-    --green-500: #22c55e;
-    --red-400: #f87171;
-    --red-500: #ef4444;
-    --blue-400: #60a5fa;
-    --blue-500: #3b82f6;
+    --text-primary: #1A1816;
+    --text-secondary: #3D3A35;
+    --text-muted: #5C574F;
+    --text-accent: #1A1816;
 
-    /* Removed all complex neon gradients. Used pure solid or extremely subtle linear gradients */
-    --gradient-primary: #ffffff;
-    --gradient-warm: #ffffff;
-    --gradient-cool: #ffffff;
+    --violet-400: #6B5B8C;
+    --violet-500: #5B4B7C;
+    --cyan-400: #2F6F73;
+    --cyan-500: #255C60;
+    --amber-400: #8A5A22;
+    --green-400: #2E6B3F;
+    --green-500: #2E6B3F;
+    --red-400: #A63A2B;
+    --red-500: #A63A2B;
+    --blue-400: #2D5A8A;
+    --blue-500: #2D5A8A;
+
+    --gradient-primary: var(--ink);
+    --gradient-warm: var(--ink);
+    --gradient-cool: var(--ink);
     --gradient-bg: var(--bg-primary);
     --gradient-card: var(--bg-secondary);
 
-    /* Spacing */
     --sp-xs: 4px;
     --sp-sm: 8px;
     --sp-md: 16px;
@@ -48,24 +52,22 @@
     --sp-xl: 32px;
     --sp-2xl: 48px;
 
-    /* Radius */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-2xl: 24px;
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+    --radius-xl: 8px;
+    --radius-2xl: 10px;
     --radius-full: 9999px;
 
-    /* Shadows - extremely minimal */
     --shadow-sm: none;
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.8);
-    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.9);
+    --shadow-md: 0 1px 0 rgba(26, 24, 22, 0.06);
+    --shadow-lg: 0 12px 32px rgba(26, 24, 22, 0.12);
     --shadow-glow: none;
     --shadow-glow-cyan: none;
 
-    /* Typography */
-    --font-heading: Georgia, 'Times New Roman', serif;
-    --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-body: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
     --fs-xs: 0.75rem;
     --fs-sm: 0.875rem;
     --fs-base: 1rem;
@@ -76,18 +78,15 @@
     --fs-4xl: 2.5rem;
     --fs-5xl: 3.5rem;
 
-    /* Transitions */
-    --transition-fast: 150ms ease;
-    --transition-base: 250ms ease;
-    --transition-slow: 400ms ease;
-    --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+    --transition-base: 250ms cubic-bezier(0.2, 0, 0, 1);
+    --transition-slow: 400ms cubic-bezier(0.2, 0, 0, 1);
+    --transition-spring: 400ms cubic-bezier(0.2, 0, 0, 1);
 
-    /* Z-index */
     --z-nav: 100;
     --z-modal: 200;
     --z-splash: 300;
 
-    /* Safe area */
     --nav-height: 72px;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -2452,3 +2451,200 @@ ul, ol { list-style: none; }
     filter: grayscale(0.8);
 }
 
+
+/* ========================================
+   Ágora de mármore: camada final de estilo
+   (vem por último para valer sobre as regras antigas)
+   ======================================== */
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-feature-settings: "ss01", "tnum" 0;
+}
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg-primary) url('/img/marmore.webp') center / cover no-repeat;
+    pointer-events: none;
+}
+h1, h2, h3, .section-title, .page-header h1, .splash-title, .setup-title,
+.results-title, .exercise-title, .daily-hero h2, .exercise-intro h2, .back-header h2 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+.eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.eyebrow-ink {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 8px;
+}
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+::selection { background: var(--ink); color: var(--paper); }
+
+/* Botões em pílula */
+.btn {
+    min-height: 48px;
+    border-radius: var(--radius-full);
+    font-family: var(--font-body);
+    letter-spacing: 0.01em;
+}
+.btn-lg { border-radius: var(--radius-full); min-height: 54px; }
+.btn::after { display: none; }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: #000; transform: none; }
+.btn-secondary, .btn-ghost {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+}
+.btn-secondary:hover, .btn-ghost:hover { background: rgba(255, 255, 255, 0.85); color: var(--ink); }
+.btn-danger { background: var(--red-500); color: var(--paper); }
+
+/* Superfícies: placas de pedra com fio fino */
+.glass-card, .category-card, .exercise-item, .stat-card, .module-card, .level-card,
+.daily-cta, .streak-banner, .badge-card, .exercise-intro, .results-container, .modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.glass-card:hover, .category-card:hover, .exercise-item:hover, .module-card:hover, .daily-cta:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--ink);
+    transform: none;
+}
+.category-icon, .module-card-icon, .exercise-item-icon {
+    background: transparent !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-full);
+}
+.category-name, .module-card-info h3, .exercise-item-name { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 500; }
+.category-desc, .module-card-info p, .exercise-item-desc { color: var(--text-secondary); }
+.stat-value { font-family: var(--font-heading); font-weight: 500; color: var(--ink); }
+.stat-label { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.progress-bar { background: var(--line); border-radius: 0; height: 4px; }
+.progress-fill, .progress-fill-amber, .progress-fill-green { background: var(--ink); border-radius: 0; }
+.text-gradient { background: none; -webkit-text-fill-color: currentColor; color: var(--ink); }
+.disclaimer-text { color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.5; }
+.modal-backdrop { background: rgba(26, 24, 22, 0.45); }
+.modal-content { background: var(--bg-secondary); }
+
+/* Navegação inferior: placa de papel com fio de tinta */
+.bottom-nav {
+    background: rgba(246, 244, 239, 0.94);
+    border-top: 1px solid var(--ink);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.nav-item { color: var(--text-muted); }
+.nav-label { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.nav-item.active, .nav-item.active .nav-label, .nav-item.active .nav-icon { color: var(--ink); }
+.nav-item.active::before { background: var(--ink); box-shadow: none; }
+
+/* Abertura e cadastro */
+.splash, .setup { background: var(--bg-primary) url('/img/marmore.webp') center / cover no-repeat; color: var(--ink); }
+.splash-icon i, .setup-icon i { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; }
+.splash-title, .setup-title { font-size: 3rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.splash-subtitle, .setup-subtitle { color: var(--text-secondary); font-style: italic; font-family: var(--font-heading); font-size: 1.25rem; }
+.loader-bar { background: var(--ink); }
+.splash-loader { background: var(--line); }
+.setup-input {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-full);
+    color: var(--ink);
+    text-align: center;
+}
+.setup-input::placeholder { color: var(--text-muted); }
+
+/* Exercícios */
+.exercise-header { border-bottom: 1px solid var(--line); }
+.exercise-timer, .exercise-score-bar, .round-info { font-family: var(--font-mono); color: var(--text-secondary); }
+.diff-btn { background: rgba(255,255,255,0.5); border: 1px solid var(--line); border-radius: var(--radius-full); color: var(--ink); }
+.diff-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.nback-cell, .focus-cell, .schulte-cell, .memory-card, .option-btn, .stroop-btn, .ufov-answer-pos, .color-cell, .simon-btn {
+    border-radius: var(--radius-sm);
+}
+.nback-cell { background: rgba(255,255,255,0.45); border: 1px solid var(--line); }
+.nback-cell.active { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+.nback-letter { font-family: var(--font-heading); color: var(--ink); }
+.option-btn, .stroop-btn, .schulte-cell, .focus-cell {
+    background: rgba(255,255,255,0.55);
+    border: 1px solid var(--line);
+    color: var(--ink);
+}
+.option-btn:hover, .stroop-btn:hover, .schulte-cell:hover, .focus-cell:hover { border-color: var(--ink); background: rgba(255,255,255,0.85); }
+.option-btn.correct, .focus-cell.correct { background: var(--green-500); border-color: var(--green-500); color: var(--paper); }
+.option-btn.wrong, .focus-cell.wrong { background: var(--red-500); border-color: var(--red-500); color: var(--paper); }
+.math-problem, .number-display, .analogy-text { font-family: var(--font-heading); color: var(--ink); }
+.math-input { background: rgba(255,255,255,0.6); border: 1px solid var(--ink); border-radius: var(--radius-full); color: var(--ink); }
+.feedback-overlay.correct { background: rgba(46, 107, 63, 0.12); }
+.feedback-overlay.wrong { background: rgba(166, 58, 43, 0.12); }
+
+/* Resultado */
+.results-score { font-family: var(--font-heading); font-weight: 500; color: var(--ink); -webkit-text-fill-color: currentColor; background: none; }
+.results-xp { font-family: var(--font-mono); letter-spacing: 0.08em; color: var(--text-secondary); }
+.results-laurel { display: block; margin: 0 auto; color: var(--ink); }
+.results-change {
+    display: inline-block;
+    margin-top: var(--sp-sm);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 8px;
+}
+
+/* Faixa grega */
+.grega {
+    height: 12px;
+    background: url('/img/grega.svg') left center / 12px 12px repeat-x;
+    opacity: 0.9;
+}
+
+/* Início: prancha do pensador */
+.agora-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-sm); }
+.agora-brand { font-family: var(--font-heading); font-weight: 600; font-size: 1.25rem; letter-spacing: 0.3em; }
+.agora-streak { display: inline-flex; align-items: center; gap: 2px; font-family: var(--font-heading); font-weight: 600; font-size: 1rem; }
+.agora-plate { display: block; width: calc(100% + 2 * var(--sp-md)); max-width: 440px; height: auto; margin: 0 auto 0 calc(var(--sp-md) * -1); overflow: visible; }
+.plate-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; fill: var(--text-secondary); }
+.plate-value { font-family: var(--font-heading); font-weight: 500; font-size: 24px; fill: var(--ink); }
+.agora-title { font-size: clamp(2.75rem, 13vw, 3.5rem); line-height: 0.9; margin: var(--sp-sm) 0 var(--sp-md); }
+.agora-title em { font-style: italic; }
+.agora-list { list-style: none; margin: var(--sp-md) 0 var(--sp-lg); padding: 0; }
+.agora-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: var(--sp-xs); padding: 9px 0; border-bottom: 1px solid var(--line); }
+.agora-row .num { font-family: var(--font-heading); font-weight: 600; font-size: 1.125rem; }
+.agora-row .name { font-family: var(--font-heading); font-weight: 500; font-size: 1.25rem; }
+.agora-row .meta { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em; color: var(--text-secondary); }
+.agora-row.done .name { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--text-muted); }
+.agora-actions { display: flex; gap: var(--sp-sm); margin-bottom: var(--sp-lg); }
+.agora-actions .btn-primary { flex: 1; }
+.agora-quote { font-family: var(--font-heading); font-style: italic; font-size: 1.125rem; line-height: 1.35; color: var(--text-secondary); margin: var(--sp-lg) 0 var(--sp-sm); }
+.agora-quote cite { display: block; margin-top: 4px; font-style: normal; font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+.results-container { text-align: center; }
+.laurel-score { font-family: var(--font-heading); font-weight: 500; font-size: 84px; fill: var(--ink); }
+.laurel-of { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; fill: var(--text-secondary); }
+.results-title { font-size: 1.75rem; margin-top: var(--sp-sm); }

@@ -13,7 +13,7 @@ export const CATEGORIES = {
     musical: { name: 'Musical', icon: '<i class="ph ph-music-note"></i>', color: '#f59e0b', desc: 'Treino rítmico e auditivo — ativa todo o córtex' }
 };
 
-export const DISCLAIMER = 'MindForge é uma ferramenta de condicionamento mental e estilo de vida integrado. Os exercícios são baseados em pesquisa científica publicada, mas não substituem acompanhamento médico profissional.';
+export const DISCLAIMER = 'O Mentis é um app de treino mental. Os exercícios se inspiram em tarefas usadas em pesquisas sobre cognição, mas não tratam nem previnem doenças e não substituem acompanhamento médico.';
 
 export function normalizeDifficulty(value) {
     const difficulty = Number.parseInt(value, 10);

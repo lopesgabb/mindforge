@@ -3,6 +3,7 @@
  * Handles routing, page rendering, and module orchestration
  */
 // Só os ícones que o app usa (gerado por scripts/build-icons.mjs).
+import './styles/fonts.css';
 import './styles/icons.css';
 import * as Storage from './data/storage.js';
 import * as Utils from './core/utils.js';

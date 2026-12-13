@@ -98,7 +98,7 @@ export async function renderProfile(container) {
     const achievements = [
         {
             name: "Pioneiro",
-            desc: "Completou sua primeira sessão de treinamento mental no MindForge.",
+            desc: "Completou sua primeira sessão de treinamento mental no Mentis.",
             icon: "ph-flag-banner",
             unlocked: genStats.totalExercises >= 1
         },
@@ -329,7 +329,7 @@ export async function renderProfile(container) {
                 console.error('Import failed', error);
                 await showConfirmModal({
                     title: 'Falha na importação',
-                    message: 'O arquivo não é um backup válido do MindForge.',
+                    message: 'O arquivo não é um backup válido do Mentis.',
                     confirmText: 'OK'
                 });
             }

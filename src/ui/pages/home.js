@@ -1,81 +1,101 @@
 /**
- * MindForge - Home Page
+ * Mentis — Início ("prancha do pensador")
+ * Busto de mármore com as cargas de cada área, o treino do dia e uma frase de um pensador antigo.
  */
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
 import * as Daily from '../../core/daily.js';
+import { Exercises } from '../../exercises/index.js';
+import { DEFAULT_LEVEL } from '../../training/load.js';
 import { escapeHTML } from '../modals.js';
 import { DISCLAIMER } from '../categories.js';
+import { toRoman } from '../roman.js';
+import { quoteForDate } from '../quotes.js';
+
+/** Áreas mostradas no busto e os pontos da cabeça a que cada uma se liga (coordenadas do desenho, 390×300). */
+const AREAS = [
+    { key: 'memory', label: 'Memória', cats: ['memory', 'advanced'], top: 18, dot: [276, 66] },
+    { key: 'attention', label: 'Atenção', cats: ['attention', 'speed'], top: 88, dot: [314, 144] },
+    { key: 'reasoning', label: 'Raciocínio', cats: ['logic', 'patterns'], top: 158, dot: [211, 166] }
+];
+
+export function areaLoad(loads, cats) {
+    const ids = cats.flatMap(cat => (Exercises[cat] || []).map(ex => ex.id));
+    const levels = ids.map(id => loads[id]?.level).filter(Number.isFinite);
+    if (levels.length === 0) return DEFAULT_LEVEL;
+    return Math.round(levels.reduce((sum, l) => sum + l, 0) / levels.length);
+}
+
+function laurel(label) {
+    return `
+        <svg role="img" aria-label="${escapeHTML(label)}" width="70" height="30" viewBox="0 0 62 28" fill="none" stroke="currentColor" stroke-width="1.1">
+            <path d="M12 25 C4 20 3 10 9 3"/><path d="M50 25 C58 20 59 10 53 3"/>
+            <ellipse cx="5" cy="18" rx="3.5" ry="1.6" transform="rotate(-60 5 18)"/><ellipse cx="4" cy="11" rx="3.5" ry="1.6" transform="rotate(-95 4 11)"/>
+            <ellipse cx="57" cy="18" rx="3.5" ry="1.6" transform="rotate(60 57 18)"/><ellipse cx="58" cy="11" rx="3.5" ry="1.6" transform="rotate(95 58 11)"/>
+        </svg>`;
+}
 
 export async function renderHome(container) {
     const profile = await Storage.getProfile() || { name: 'Jogador', xp: 0 };
     const streak = await Storage.getStreak();
+    const loads = await Storage.getLoads();
+    const state = await Daily.getTodayState();
     const levelInfo = Levels.getLevelForXP(profile.xp);
-    const progress = Levels.getProgress(profile.xp);
-    const isCompleted = await Daily.isTodayCompleted();
+    const exercises = Daily.getTodayExercises();
+    const quote = quoteForDate(Storage.getToday());
+    const done = state.completed ? exercises.length : (state.currentIndex || 0);
 
-    const hour = new Date().getHours();
-    let greeting = 'Boa noite';
-    if (hour < 12) greeting = 'Bom dia';
-    else if (hour < 18) greeting = 'Boa tarde';
+    const areas = AREAS.map(area => ({ ...area, level: areaLoad(loads, area.cats) }));
+    const shown = exercises.slice(0, 3);
+    const rest = exercises.length - shown.length;
+    const streakLabel = `${streak.current} ${streak.current === 1 ? 'dia seguido' : 'dias seguidos'}`;
+
+    const ctaLabel = state.completed ? 'Treino de hoje feito' : done > 0 ? 'Continuar o treino' : 'Entrar no treino';
 
     container.innerHTML = `
-        <div class="home-greeting" style="animation: fadeInUp 0.4s ease;">
-            <h1>${greeting}, <span class="greeting-name">${escapeHTML(profile.name)}</span>!</h1>
-            <p>${levelInfo.icon} ${levelInfo.name} — Nível ${levelInfo.level}</p>
+        <header class="agora-top">
+            <span class="agora-brand">MENTIS</span>
+            ${streak.current > 0 ? `<span class="agora-streak" title="${streakLabel}">${laurel(streakLabel).replace('</svg>', `<text x="31" y="19" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="15" font-weight="600" fill="currentColor" stroke="none">${toRoman(streak.current)}</text></svg>`)}</span>` : ''}
+        </header>
+
+        <svg class="agora-plate" viewBox="0 0 390 300" role="img" aria-label="${escapeHTML(areas.map(a => `${a.label}: carga ${a.level}`).join(', '))}">
+            <image href="/img/busto.webp" x="120" y="-12" width="260" height="312"/>
+            <g fill="none" stroke="#1A1816" stroke-width="0.9">
+                ${areas.map(a => `<path d="M16 ${a.top + 46} H${Math.min(a.dot[0] - 30, 236)} L${a.dot[0]} ${a.dot[1]}"/>`).join('')}
+            </g>
+            ${areas.map((a, i) => `
+                <circle cx="${a.dot[0]}" cy="${a.dot[1]}" r="3" fill="#1A1816"/>
+                <text x="16" y="${a.top + 10}" class="plate-label">${toRoman(i + 1)} · ${a.label.toUpperCase()}</text>
+                <text x="16" y="${a.top + 38}" class="plate-value">carga ${toRoman(a.level)}</text>
+            `).join('')}
+        </svg>
+
+        <span class="eyebrow eyebrow-ink">Ginásio da mente · ${escapeHTML(levelInfo.name)}</span>
+        <h1 class="agora-title">Conhece-te<br><em>a ti mesmo.</em></h1>
+        <div class="grega" aria-hidden="true"></div>
+
+        <ol class="agora-list" aria-label="Treino de hoje">
+            ${shown.map((ex, i) => {
+                const level = loads[ex.id]?.level ?? DEFAULT_LEVEL;
+                return `<li class="agora-row ${i < done ? 'done' : ''}">
+                    <span class="num">${toRoman(i + 1)}</span>
+                    <span class="name">${escapeHTML(ex.name)}</span>
+                    <span class="meta">${ex.id === 'daily-riddle' ? 'ENIGMA' : `CARGA ${toRoman(level)}`}</span>
+                </li>`;
+            }).join('')}
+            ${rest > 0 ? `<li class="agora-row">
+                <span class="num">${toRoman(shown.length + 1)}</span>
+                <span class="name"><em>e mais ${rest}, com o enigma</em></span>
+                <span class="meta">${done}/${exercises.length}</span>
+            </li>` : ''}
+        </ol>
+
+        <div class="agora-actions">
+            <a class="btn btn-primary btn-lg" href="#daily">${ctaLabel}</a>
+            <a class="btn btn-secondary btn-lg" href="#dashboard">Progresso</a>
         </div>
 
-        ${streak.current > 0 ? `
-            <div class="streak-banner" style="animation: fadeInUp 0.5s ease;">
-                <div class="streak-fire"><i class="ph ph-fire"></i></div>
-                <div>
-                    <div class="streak-count">${streak.current} dia${streak.current !== 1 ? 's' : ''}</div>
-                    <div class="streak-text">de sequência${streak.best > streak.current ? ` • Recorde: ${streak.best}` : ''}</div>
-                </div>
-            </div>
-        ` : ''}
-
-        <div class="level-card" style="animation: fadeInUp 0.55s ease;">
-            <div class="level-header">
-                <div class="level-info">
-                    <span class="level-icon">${levelInfo.icon}</span>
-                    <span class="level-name">${levelInfo.name}</span>
-                </div>
-                <span class="level-xp">${profile.xp} XP</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" style="width: ${progress.percent}%;"></div>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-top: 6px;">
-                <span style="font-size: var(--fs-xs); color: var(--text-muted);">${progress.currentXP}/${progress.neededXP} XP</span>
-                <span style="font-size: var(--fs-xs); color: var(--text-muted);">${progress.percent}%</span>
-            </div>
-        </div>
-
-        <div class="daily-cta" data-nav="#daily" style="animation: fadeInUp 0.6s ease;">
-            <div style="font-size: 2.5rem; margin-bottom: var(--sp-sm);">
-                ${isCompleted ? '<i class="ph ph-check-circle"></i>' : '<i class="ph ph-calendar-blank"></i>'}
-            </div>
-            <h3>${isCompleted ? 'Desafio Diário Completo!' : 'Desafio Diário'}</h3>
-            <p>${isCompleted ? 'Volte amanhã para mais' : '5 exercícios para treinar todas as áreas'}</p>
-            ${!isCompleted ? '<span class="btn btn-primary">Começar →</span>' : ''}
-        </div>
-
-        <h2 class="section-title" style="animation: fadeInUp 0.65s ease;">Acesso Rápido</h2>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-sm); margin-bottom: var(--sp-xl); animation: fadeInUp 0.7s ease;">
-            <div class="stat-card" data-nav="#train" style="cursor:pointer">
-                <div style="font-size:1.5rem; margin-bottom:4px;"><i class="ph ph-brain"></i></div>
-                <div class="stat-label">Treinar</div>
-            </div>
-            <div class="stat-card" data-nav="#body" style="cursor:pointer">
-                <div style="font-size:1.5rem; margin-bottom:4px;"><i class="ph ph-barbell"></i></div>
-                <div class="stat-label">Corpo</div>
-            </div>
-            <div class="stat-card" data-nav="#mind" style="cursor:pointer">
-                <div style="font-size:1.5rem; margin-bottom:4px;"><i class="ph ph-flower-lotus"></i></div>
-                <div class="stat-label">Mente</div>
-            </div>
-        </div>
+        <blockquote class="agora-quote">“${escapeHTML(quote.text)}”<cite>${escapeHTML(quote.author)}</cite></blockquote>
 
         <div class="disclaimer-text">${DISCLAIMER}</div>
     `;

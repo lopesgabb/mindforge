@@ -14,13 +14,13 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'img/*.webp', 'img/*.svg'],
       manifest: {
-        name: 'MindForge',
-        short_name: 'MindForge',
-        description: 'Plataforma de condicionamento mental integrado.',
-        theme_color: '#0a0a1a',
-        background_color: '#0a0a1a',
+        name: 'Mentis: o ginásio da mente',
+        short_name: 'Mentis: o ginásio da mente',
+        description: 'Treinos diários de memória, atenção e raciocínio que ficam mais difíceis conforme você evolui.',
+        theme_color: '#EEEBE5',
+        background_color: '#EEEBE5',
         display: 'standalone',
         icons: [
           {
@@ -34,10 +34,10 @@ export default defineConfig({
             type: 'image/png'
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'pwa-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'maskable'
           }
         ]
       }

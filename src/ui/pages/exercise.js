@@ -1,10 +1,12 @@
 /**
- * MindForge - Exercise Host Page
+ * Mentis — Exercise Host Page
  */
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
 import { CATEGORIES, findExercise, normalizeDifficulty } from '../categories.js';
 import { levelToDifficulty, describeChange } from '../../training/load.js';
+import { escapeHTML } from '../modals.js';
+import { laurelScore, scoreZone } from '../laurel.js';
 
 export async function renderExercise(container, exerciseId, difficultyParam) {
     const exercise = findExercise(exerciseId);
@@ -47,22 +49,18 @@ export async function renderExercise(container, exerciseId, difficultyParam) {
 }
 
 export function showExerciseResults(container, exercise, result, xp, difficulty, change = null) {
-    let emoji = '<i class="ph ph-confetti"></i>', title = 'Excelente!';
-    if (result.score < 70) { emoji = '<i class="ph ph-thumbs-up"></i>'; title = 'Bom trabalho!'; }
-    if (result.score < 40) { emoji = '<i class="ph ph-barbell"></i>'; title = 'Continue praticando!'; }
-
     container.innerHTML = `
         <div class="results-container">
-            <div class="results-icon">${emoji}</div>
-            <div class="results-title">${title}</div>
-            <div class="results-score">${result.score}</div>
+            <div class="eyebrow">${escapeHTML(exercise.name)}</div>
+            ${laurelScore(result.score)}
+            <div class="results-change">${scoreZone(result.score)}</div>
+            ${change ? `<h2 class="results-title">${describeChange(change.before, change.after)}</h2>` : ''}
             <div class="results-detail">${result.detail}</div>
-            ${result.time ? `<div class="results-detail"><i class="ph ph-timer"></i> ${result.time}s</div>` : ''}
-            <div class="results-xp">+${xp} XP <i class="ph ph-lightning"></i></div>
-            ${change ? `<div class="results-detail">${describeChange(change.before, change.after)}</div>` : ''}
+            ${result.time ? `<div class="results-detail">${result.time} s</div>` : ''}
+            <div class="results-xp">+${xp} XP</div>
             <div class="results-actions">
-                <button class="btn btn-primary btn-block" id="replay-exercise">Jogar Novamente <i class="ph ph-arrows-clockwise"></i></button>
-                <button class="btn btn-secondary btn-block" data-nav="#train/${exercise.category}">Outros Exercícios</button>
+                <button class="btn btn-primary btn-block" id="replay-exercise">Jogar de novo</button>
+                <button class="btn btn-secondary btn-block" data-nav="#train/${exercise.category}">Outros exercícios</button>
                 <button class="btn btn-ghost btn-block" data-nav="#home">Início</button>
             </div>
         </div>
