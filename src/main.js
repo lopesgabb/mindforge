@@ -100,9 +100,12 @@ function showSetup() {
     const setup = document.getElementById('setup-screen');
     setup.classList.remove('hidden');
     const nameInput = document.getElementById('setup-name');
-    const startBtn = document.getElementById('setup-start');
 
-    startBtn.addEventListener('click', async () => {
+    let starting = false;
+    document.getElementById('setup-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (starting) return;
+        starting = true;
         const name = nameInput.value.trim() || 'Jogador';
         await Storage.createProfile(name);
         setup.style.animation = 'fadeOut 0.4s ease forwards';
@@ -110,10 +113,6 @@ function showSetup() {
             setup.classList.add('hidden');
             showApp();
         }, 400);
-    });
-
-    nameInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') startBtn.click();
     });
     nameInput.focus();
 }
@@ -124,8 +123,15 @@ function showApp() {
     handleRoute();
 }
 
+const TITLES = {
+    home: 'Início', daily: 'Treino do dia', train: 'Treinar', exercise: 'Exercício', habits: 'Hábitos',
+    body: 'Treino intervalado', mind: 'Hábitos', assessment: 'Prova de entrada', dashboard: 'Progresso', profile: 'Perfil'
+};
+let routeCount = 0;
+
 async function handleRoute() {
     Utils.clearTimers();
+    const isFirstRoute = routeCount++ === 0;
 
     const hash = window.location.hash.slice(1) || 'home';
     const parts = hash.split('/');
@@ -160,17 +166,28 @@ async function handleRoute() {
         case 'profile':     await (await profilePages()).renderProfile(container); break;
         default:            await renderHome(container);
     }
+
+    document.title = `${TITLES[page] || 'Início'} · Mentis`;
+    // Em navegação interna, leva o foco (e o leitor de tela) para o título da nova tela.
+    if (!isFirstRoute) {
+        const heading = container.querySelector('h1, h2');
+        if (heading) {
+            heading.setAttribute('tabindex', '-1');
+            heading.focus({ preventScroll: true });
+        }
+    }
 }
 
 function updateNav(page) {
     document.querySelectorAll('.nav-item').forEach(item => {
         const itemPage = item.dataset.page;
-        item.classList.toggle('active',
-            itemPage === page ||
+        const active = itemPage === page ||
             (page === 'exercise' && itemPage === 'train') ||
-            (page === 'daily' && itemPage === 'home') ||
-            ((page === 'body' || page === 'mind') && itemPage === 'habits')
-        );
+            ((page === 'daily' || page === 'assessment') && itemPage === 'home') ||
+            ((page === 'body' || page === 'mind') && itemPage === 'habits');
+        item.classList.toggle('active', active);
+        if (active) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
     });
 }
 

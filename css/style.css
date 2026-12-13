@@ -2037,3 +2037,6 @@ li.agora-index-row:hover { background: none; padding-left: 0; }
 .breath-count { font-family: var(--font-heading); font-size: 2.5rem; line-height: 1; margin-top: 4px; }
 .breath-run .agora-meter { width: 200px; }
 @media (prefers-reduced-motion: reduce) { .breath-circle { transition-duration: 0s !important; } }
+
+/* Foco programático no título da tela: sem anel visível */
+[tabindex="-1"]:focus { outline: none; }

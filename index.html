@@ -36,10 +36,11 @@
                 
                 <h1 class="setup-title">Mentis</h1>
                 <p class="setup-subtitle">Bem-vindo à ágora. Como podemos te chamar?</p>
-                <div class="setup-form">
-                    <input type="text" id="setup-name" class="setup-input" placeholder="Seu nome..." maxlength="20" autocomplete="off">
-                    <button id="setup-start" class="btn btn-primary btn-lg">Começar</button>
-                </div>
+                <form class="setup-form" id="setup-form">
+                    <label class="sr-only" for="setup-name">Seu nome</label>
+                    <input type="text" id="setup-name" class="setup-input" placeholder="Seu nome" maxlength="20" autocomplete="given-name">
+                    <button id="setup-start" type="submit" class="btn btn-primary btn-lg">Começar</button>
+                </form>
             </div>
         </div>
 
@@ -49,25 +50,25 @@
         </main>
 
         <!-- Bottom Navigation -->
-        <nav id="bottom-nav" class="bottom-nav hidden">
+        <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Principal">
             <a href="#home" class="nav-item active" data-page="home">
-                <span class="nav-icon"><i class="ph ph-house"></i></span>
+                <span class="nav-icon" aria-hidden="true"><i class="ph ph-house"></i></span>
                 <span class="nav-label">Início</span>
             </a>
             <a href="#train" class="nav-item" data-page="train">
-                <span class="nav-icon"><i class="ph ph-barbell"></i></span>
+                <span class="nav-icon" aria-hidden="true"><i class="ph ph-barbell"></i></span>
                 <span class="nav-label">Treinar</span>
             </a>
             <a href="#habits" class="nav-item" data-page="habits">
-                <span class="nav-icon"><i class="ph ph-plant"></i></span>
+                <span class="nav-icon" aria-hidden="true"><i class="ph ph-plant"></i></span>
                 <span class="nav-label">Hábitos</span>
             </a>
             <a href="#dashboard" class="nav-item" data-page="dashboard">
-                <span class="nav-icon"><i class="ph ph-chart-bar"></i></span>
+                <span class="nav-icon" aria-hidden="true"><i class="ph ph-chart-bar"></i></span>
                 <span class="nav-label">Progresso</span>
             </a>
             <a href="#profile" class="nav-item" data-page="profile">
-                <span class="nav-icon"><i class="ph ph-user"></i></span>
+                <span class="nav-icon" aria-hidden="true"><i class="ph ph-user"></i></span>
                 <span class="nav-label">Perfil</span>
             </a>
         </nav>
