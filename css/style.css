@@ -1004,53 +1004,28 @@ ul, ol { list-style: none; }
 
 /* --- Reaction Time --- */
 .reaction-area {
+    position: relative;
     width: 100%;
     max-width: 400px;
     height: 300px;
-    border-radius: var(--radius-xl);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background var(--transition-fast);
+    background: #FBFAF7;
+    border: 1px solid var(--line);
+    color: var(--ink);
     font-family: var(--font-heading);
-    font-size: var(--fs-2xl);
-    font-weight: 700;
+    font-size: var(--fs-xl);
     text-align: center;
     padding: var(--sp-xl);
     user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
 }
-
-.reaction-area.waiting {
-    background: var(--bg-tertiary);
-    border: 2px solid var(--border-glass);
-    color: var(--text-secondary);
-}
-
-.reaction-area.ready {
-    background: var(--red-500);
-    border: 2px solid var(--red-400);
-    color: white;
-    animation: pulse 1s ease-in-out infinite;
-}
-
-.reaction-area.go {
-    background: var(--green-500);
-    border: 2px solid var(--green-400);
-    color: white;
-}
-
-.reaction-area.result {
-    background: var(--bg-glass);
-    border: 2px solid var(--cyan-500);
-    color: var(--cyan-400);
-}
-
-.reaction-area.too-early {
-    background: var(--red-500);
-    border: 2px solid var(--red-400);
-    color: white;
-}
+.reaction-area:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.reaction-area.early { background: var(--red-500); border-color: var(--red-500); color: var(--paper); }
+.rt-legend { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink); }
 
 /* --- Quick Match --- */
 .match-display {
@@ -2804,3 +2779,20 @@ kbd { font-family: var(--font-mono, monospace); font-size: 0.6875rem; padding: 1
 .num-blank { min-width: 1.6em; text-align: center; border-bottom: 1px solid var(--ink); color: var(--bronze); font-style: italic; }
 .num-options .option-btn { font-family: var(--font-heading); font-size: 1.5rem; font-variant-numeric: lining-nums; }
 .agora-numeral { min-width: 2.2em; font-family: var(--font-heading); font-weight: 600; color: var(--bronze); font-variant-numeric: lining-nums; }
+.stroop-word { font-weight: 600; letter-spacing: 0.04em; padding: 0.15em 0.4em; border: 1px solid transparent; font-size: clamp(2.25rem, 11vw, 3.5rem); }
+.stroop-word.stroop-framed { border-color: var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; }
+.stroop-btn { color: var(--ink); font-weight: 600; letter-spacing: 0.04em; font-size: 0.875rem; }
+.stroop-btn kbd { margin: 0 6px 0 0; }
+.color-grid { gap: 4px; width: min(300px, 80vw); margin: 0 auto; }
+.color-cell { border: 1px solid var(--line); background: #FBFAF7; padding: 0; transition: background 0.12s ease; }
+button.color-cell:hover { border-color: var(--ink); }
+.color-cell.missed { outline: 2px dashed var(--red-500); outline-offset: -5px; }
+.color-cell.extra { background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(166,58,43,0.35) 5px 7px) !important; }
+.palette-color { border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.palette-color:hover { transform: none; }
+.palette-color.active { border-color: var(--paper); outline: 2px solid var(--ink); outline-offset: 2px; }
+#check-pattern { margin-top: var(--sp-lg); }
+.agora-meter.show-meter { width: 200px; margin: var(--sp-lg) auto 0; }
+.math-form { display: flex; gap: var(--sp-sm); justify-content: center; align-items: center; }
+.math-form .math-input { max-width: 160px; text-align: center; font-family: var(--font-heading); font-size: 1.75rem; font-variant-numeric: lining-nums tabular-nums; }
+.math-problem { font-variant-numeric: lining-nums; }

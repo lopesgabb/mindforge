@@ -1,4 +1,5 @@
 import * as utils from '../core/utils.js';
+import { motParams, levelForDifficulty } from '../training/params.js';
 
 // Cores do sistema Ágora (canvas não lê variáveis CSS)
 const INK = '#1A1816';
@@ -17,14 +18,9 @@ export const mot = {
     description: 'Marque as bolas destacadas e siga-as com o olhar enquanto todas se misturam.',
     category: 'advanced',
     icon: '<i class="ph ph-eyes"></i>',
-    init(container, difficulty, onComplete) {
-        const configs = {
-            1: { total: 8, targets: 3, speed: 1.5, trackTime: 6000 },
-            2: { total: 10, targets: 4, speed: 2.0, trackTime: 8000 },
-            3: { total: 14, targets: 5, speed: 2.5, trackTime: 10000 }
-        };
-        const config = configs[difficulty];
-        const totalRounds = difficulty === 1 ? 5 : difficulty === 2 ? 6 : 7;
+    init(container, difficulty, onComplete, opts = {}) {
+        const config = motParams(opts.level || levelForDifficulty(difficulty));
+        const totalRounds = config.rounds;
         let round = 0;
         let totalCorrect = 0;
         let totalTargets = 0;

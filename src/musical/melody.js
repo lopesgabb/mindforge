@@ -1,3 +1,4 @@
+import { melodyParams, levelForDifficulty } from '../training/params.js';
 /**
  * MindForge — Melody Memory
  * Remember and reproduce note sequences on a virtual piano.
@@ -11,16 +12,13 @@ export const melody = {
     description: 'Ouça a sequência de notas e toque-a de volta no piano.',
     category: 'musical',
     icon: '<i class="ph ph-piano-keys"></i>',
-    init(container, difficulty, onComplete) {
-        const noteNames = difficulty === 1
-            ? ['C4', 'D4', 'E4', 'F4', 'G4']
-            : difficulty === 2
-            ? ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4']
-            : ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+    init(container, difficulty, onComplete, opts = {}) {
+        const mp = melodyParams(opts.level || levelForDifficulty(difficulty));
+        const noteNames = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'].slice(0, mp.notes);
 
         const ptNames = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
 
-        let seqLength = difficulty === 1 ? 3 : difficulty === 2 ? 3 : 4;
+        let seqLength = mp.start;
         let round = 0;
         let maxRound = 0;
         const startTime = Date.now();
@@ -168,8 +166,8 @@ export const melody = {
                         } else {
                             // Game over
                             const time = Math.round((Date.now() - startTime) / 1000);
-                            const maxExpected = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
-                            const startLen = difficulty === 1 ? 3 : difficulty === 2 ? 3 : 4;
+                            const startLen = mp.start;
+                            const maxExpected = startLen + 5;
                             const reached = startLen + maxRound;
                             const score = Math.min(100, Math.round(((reached - startLen) / (maxExpected - startLen)) * 100));
 

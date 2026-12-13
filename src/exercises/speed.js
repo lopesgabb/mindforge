@@ -1,120 +1,118 @@
 import * as utils from '../core/utils.js';
-import { quickMatchParams, levelForDifficulty } from '../training/params.js';
+import { quickMatchParams, speedMathParams, reactionParams, levelForDifficulty } from '../training/params.js';
+import { figure } from '../ui/figures.js';
 /**
  * Mentis: exercícios de velocidade
- * 1. Matemática Rápida (Speed Math)
+ * 1. Cálculo Rápido
  * 2. Comparação Rápida (Quick Match)
- * 3. Tempo de Reação (Reaction Time)
+ * 3. Reação e Freio (Go/No-Go)
  */
 
 export const speed = [
     {
         id: 'speed-math',
-        name: 'Matemática Rápida',
-        description: 'Resolva o máximo de contas em 60 segundos, sem papel.',
+        name: 'Cálculo Rápido',
+        description: 'Resolva o máximo de contas de cabeça em 60 segundos.',
         category: 'speed',
         icon: '',
-        init(container, difficulty, onComplete) {
-            const timeLimit = 60;
-            let timeLeft = timeLimit;
-            let correctCount = 0;
-            let totalCount = 0;
-            let timerInterval = null;
-            const startTime = Date.now();
+        init(container, difficulty, onComplete, opts = {}) {
+            const p = speedMathParams(opts.level || levelForDifficulty(difficulty));
+            let timeLeft = p.time;
+            let right = 0;
+            let wrong = 0;
+            const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-            function generateProblem() {
-                let a, b, op, answer;
-                if (difficulty === 1) {
-                    op = ['+', '-'][Math.floor(Math.random() * 2)];
-                    a = Math.floor(Math.random() * 20) + 1;
-                    b = Math.floor(Math.random() * 15) + 1;
-                    if (op === '-' && b > a) [a, b] = [b, a];
-                    answer = op === '+' ? a + b : a - b;
-                } else if (difficulty === 2) {
-                    op = ['+', '-', '×'][Math.floor(Math.random() * 3)];
-                    a = Math.floor(Math.random() * 50) + 5;
-                    b = Math.floor(Math.random() * 20) + 2;
-                    if (op === '×') { a = Math.floor(Math.random() * 12) + 2; b = Math.floor(Math.random() * 12) + 2; }
-                    if (op === '-' && b > a) [a, b] = [b, a];
-                    answer = op === '+' ? a + b : op === '-' ? a - b : a * b;
-                } else {
-                    op = ['+', '-', '×', '÷'][Math.floor(Math.random() * 4)];
-                    a = Math.floor(Math.random() * 80) + 10;
-                    b = Math.floor(Math.random() * 30) + 2;
-                    if (op === '×') { a = Math.floor(Math.random() * 15) + 2; b = Math.floor(Math.random() * 15) + 2; }
-                    if (op === '÷') { b = Math.floor(Math.random() * 10) + 2; a = b * (Math.floor(Math.random() * 12) + 1); }
-                    if (op === '-' && b > a) [a, b] = [b, a];
-                    answer = op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;
+            function problem() {
+                const kinds = { 1: ['+', '-'], 2: ['+', '-', '×'], 3: ['+', '-', '×', '÷', 'chain'] }[p.tier];
+                const op = kinds[rnd(0, kinds.length - 1)];
+                if (op === 'chain') {
+                    const a = rnd(10, 40), b = rnd(2, 20), c = rnd(2, 15);
+                    return { text: `${a} + ${b} − ${c}`, answer: a + b - c };
                 }
-                return { text: `${a} ${op} ${b}`, answer: Math.round(answer) };
-            }
-
-            function renderProblem() {
-                const problem = generateProblem();
-
-                const problemEl = container.querySelector('#math-problem');
-                const inputEl = container.querySelector('#math-answer');
-                if (problemEl) {
-                    problemEl.textContent = problem.text;
-                    problemEl.style.animation = 'none';
-                    problemEl.offsetHeight; // trigger reflow
-                    problemEl.style.animation = 'fadeIn 0.2s ease';
-                    inputEl.value = '';
-                    inputEl.focus();
+                if (op === '×') {
+                    const max = p.tier === 2 ? 9 : 15;
+                    const a = rnd(2, max), b = rnd(2, p.tier === 2 ? 9 : 12);
+                    return { text: `${a} × ${b}`, answer: a * b };
                 }
-
-                return problem;
+                if (op === '÷') {
+                    const b = rnd(2, 12), q = rnd(2, 12);
+                    return { text: `${b * q} ÷ ${b}`, answer: q };
+                }
+                const [lo, hi] = { 1: [1, 20], 2: [10, 99], 3: [25, 199] }[p.tier];
+                let a = rnd(lo, hi), b = rnd(lo, Math.min(hi, p.tier === 1 ? 15 : hi));
+                if (op === '-' && b > a) [a, b] = [b, a];
+                return { text: `${a} ${op === '-' ? '−' : '+'} ${b}`, answer: op === '-' ? a - b : a + b };
             }
-
-            let currentProblem = null;
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
-                    <span>Acertos: <span class="score-value" id="correct-count">0</span></span>
+                    <span>Tempo <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
+                    <span>Acertos <span class="score-value" id="correct-count">0</span></span>
                 </div>
                 <div class="exercise-area">
-                    <div class="math-problem" id="math-problem"></div>
-                    <input type="number" class="math-input" id="math-answer" autofocus inputmode="numeric">
-                    <p style="color: var(--text-muted); font-size: var(--fs-xs); margin-top: var(--sp-md);">Pressione Enter para confirmar</p>
+                    <div class="math-problem" id="math-problem" aria-live="polite"></div>
+                    <form class="math-form" id="math-form" autocomplete="off">
+                        <label class="sr-only" for="math-answer">Resultado</label>
+                        <input type="text" class="math-input" id="math-answer" inputmode="numeric" pattern="[0-9]*" maxlength="4">
+                        <button type="submit" class="btn btn-secondary">OK</button>
+                    </form>
+                    <p class="exercise-hint">A resposta passa sozinha quando tem o número certo de algarismos.</p>
                 </div>
             `;
 
             const timerEl = container.querySelector('#timer');
             const correctEl = container.querySelector('#correct-count');
+            const problemEl = container.querySelector('#math-problem');
             const inputEl = container.querySelector('#math-answer');
+            const area = container.querySelector('.exercise-area');
+            let current;
 
-            currentProblem = generateProblem();
-            container.querySelector('#math-problem').textContent = currentProblem.text;
-            inputEl.focus();
+            function nextProblem() {
+                current = problem();
+                problemEl.textContent = current.text;
+                inputEl.value = '';
+                inputEl.focus();
+            }
 
-            inputEl.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    const val = parseInt(inputEl.value);
-                    totalCount++;
-                    if (val === currentProblem.answer) {
-                        correctCount++;
-                        correctEl.textContent = correctCount;
-                    }
-                    currentProblem = renderProblem();
+            function submit() {
+                if (timeLeft <= 0 || inputEl.value === '') return;
+                if (Number(inputEl.value) === current.answer) {
+                    right++;
+                    correctEl.textContent = right;
+                } else {
+                    wrong++;
+                    area.classList.remove('flash-wrong');
+                    void area.offsetWidth;
+                    area.classList.add('flash-wrong');
                 }
+                nextProblem();
+            }
+
+            inputEl.addEventListener('input', () => {
+                inputEl.value = inputEl.value.replace(/\D/g, '');
+                if (inputEl.value.length >= String(current.answer).length) submit();
+            });
+            container.querySelector('#math-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                submit();
             });
 
-            timerInterval = utils.registerTimer(setInterval(() => {
+            nextProblem();
+            const timerInterval = utils.registerTimer(setInterval(() => {
                 timeLeft--;
                 timerEl.textContent = `${timeLeft}s`;
                 if (timeLeft <= 10) timerEl.classList.add('warning');
                 if (timeLeft <= 5) timerEl.classList.remove('warning'), timerEl.classList.add('danger');
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
-                    const expectedCorrect = difficulty === 1 ? 15 : difficulty === 2 ? 12 : 10;
-                    const score = Math.min(100, Math.round((correctCount / expectedCorrect) * 100));
+                    inputEl.disabled = true;
+                    const net = Math.max(0, right - wrong);
                     onComplete({
-                        score,
-                        correct: correctCount,
-                        total: totalCount,
-                        time: timeLimit,
-                        detail: `${correctCount} acertos em ${timeLimit}s`
+                        score: Math.min(100, Math.round((net / p.expected) * 100)),
+                        correct: right,
+                        total: right + wrong,
+                        time: p.time,
+                        detail: `${right} contas certas e ${wrong} erradas em ${p.time}s`
                     });
                 }
             }, 1000));
@@ -239,106 +237,130 @@ export const speed = [
     },
     {
         id: 'reaction-time',
-        name: 'Tempo de Reação',
-        description: 'Toque assim que o sinal mudar. Tocar antes conta como erro.',
+        name: 'Reação e Freio',
+        description: 'Toque assim que o círculo aparecer. Nas cargas mais altas, segure o dedo quando vier outra figura.',
         category: 'speed',
-        icon: '<i class="ph ph-target"></i>',
-        init(container, difficulty, onComplete) {
+        icon: '',
+        init(container, difficulty, onComplete, opts = {}) {
+            const p = reactionParams(opts.level || levelForDifficulty(difficulty));
             const startTime = Date.now();
-            const totalRounds = 5;
-            let round = 0;
-            let results = [];
-            let waitTimeout = null;
-            let startTimestamp = null;
-            let state = 'waiting'; // waiting, ready, go, result, too-early
-
-            function startRound() {
-                round++;
-                state = 'ready';
-                const area = container.querySelector('#reaction-area');
-                const info = container.querySelector('#round-info');
-                info.textContent = `Rodada ${round} de ${totalRounds}`;
-
-                area.className = 'reaction-area ready';
-                area.textContent = 'Espere o verde...';
-
-                const delay = 1500 + Math.random() * 3500;
-                waitTimeout = utils.registerTimer(setTimeout(() => {
-                    state = 'go';
-                    area.className = 'reaction-area go';
-                    area.textContent = 'CLIQUE AGORA!';
-                    startTimestamp = performance.now();
-                }, delay));
-            }
-
-            function handleClick() {
-                const area = container.querySelector('#reaction-area');
-
-                if (state === 'ready') {
-                    // Too early
-                    clearTimeout(waitTimeout);
-                    state = 'too-early';
-                    area.className = 'reaction-area too-early';
-                    area.textContent = 'Cedo demais.\nToque para tentar de novo';
-                    round--;
-                    return;
-                }
-
-                if (state === 'too-early') {
-                    startRound();
-                    return;
-                }
-
-                if (state === 'go') {
-                    const reactionTime = Math.round(performance.now() - startTimestamp);
-                    results.push(reactionTime);
-                    state = 'result';
-
-                    area.className = 'reaction-area result';
-                    area.innerHTML = `<div>${reactionTime}ms</div>`;
-
-                    if (round >= totalRounds) {
-                        utils.registerTimer(setTimeout(() => finishGame(), 800));
-                    } else {
-                        utils.registerTimer(setTimeout(() => startRound(), 1200));
-                    }
-                }
-
-                if (state === 'waiting') {
-                    startRound();
-                }
-            }
-
-            function finishGame() {
-                const avg = Math.round(results.reduce((a, b) => a + b, 0) / results.length);
-                const best = Math.min(...results);
-                // Score: 350ms = 0, 150ms = 100 (for average)
-                const targetFast = difficulty === 1 ? 350 : difficulty === 2 ? 300 : 250;
-                const targetSlow = difficulty === 1 ? 600 : difficulty === 2 ? 500 : 400;
-                const score = Math.min(100, Math.max(0, Math.round(((targetSlow - avg) / (targetSlow - targetFast)) * 100)));
-
-                onComplete({
-                    score,
-                    correct: results.length,
-                    total: totalRounds,
-                    time: Math.round((Date.now() - startTime) / 1000),
-                    detail: `Média: ${avg}ms | Melhor: ${best}ms`
-                });
-            }
+            // Ordem das rodadas sorteada com a proporção exata de "não toque".
+            const nogoCount = p.nogo ? Math.round(p.trials * p.nogoRate) : 0;
+            const plan = utils.shuffleArray([...Array(p.trials - nogoCount).fill('go'), ...Array(nogoCount).fill('nogo')]);
+            let i = -1;
+            let state = 'idle'; // idle, wait, go, nogo, between
+            let shownAt = 0;
+            const rts = [];
+            let hits = 0, misses = 0, falseAlarms = 0, rejections = 0, early = 0;
 
             container.innerHTML = `
-                <div class="round-info" id="round-info">Clique para começar</div>
+                <div class="exercise-score-bar">
+                    <span>Rodada <span class="score-value" id="rt-round">0/${p.trials}</span></span>
+                    <span>Última <span class="score-value" id="rt-last">·</span></span>
+                </div>
                 <div class="exercise-area">
-                    <div class="reaction-area waiting" id="reaction-area">
-                        Toque para começar
-                    </div>
-                    <div style="margin-top: var(--sp-md);">
-                        ${results.map((r, i) => `<span style="color:var(--text-muted);font-size:var(--fs-sm);">R${i + 1}: ${r}ms </span>`).join('')}
-                    </div>
+                    ${p.nogo ? `<p class="exercise-hint rt-legend">Toque: ${figure('circle', 'solid', { size: 18, label: false })} &nbsp; Não toque: ${figure(p.nogo[0], p.nogo[1], { size: 18, label: false })}</p>` : ''}
+                    <button type="button" class="reaction-area" id="reaction-area" aria-live="polite">
+                        <span class="rt-text">Toque para começar</span>
+                    </button>
+                    <p class="exercise-hint">A barra de espaço também vale.</p>
                 </div>
             `;
+            const area = container.querySelector('#reaction-area');
+            const roundEl = container.querySelector('#rt-round');
+            const lastEl = container.querySelector('#rt-last');
+            let timer = null;
 
-            container.querySelector('#reaction-area').addEventListener('click', handleClick);
+            const show = (html, cls) => {
+                area.className = `reaction-area ${cls || ''}`;
+                area.innerHTML = html;
+            };
+
+            function nextTrial() {
+                i++;
+                if (i >= p.trials) return finish();
+                roundEl.textContent = `${i + 1}/${p.trials}`;
+                state = 'wait';
+                show('<span class="ufov-fix">+</span>', 'wait');
+                timer = utils.registerTimer(setTimeout(present, 900 + Math.random() * 1600));
+            }
+
+            function present() {
+                const kind = plan[i];
+                state = kind;
+                shownAt = performance.now();
+                const fig = kind === 'go' ? figure('circle', 'solid', { size: 120, label: false }) : figure(p.nogo[0], p.nogo[1], { size: 120, label: false });
+                show(fig, 'stim');
+                timer = utils.registerTimer(setTimeout(() => {
+                    if (state === 'go') { misses++; lastEl.textContent = 'perdeu'; }
+                    if (state === 'nogo') { rejections++; lastEl.textContent = 'freou'; }
+                    between();
+                }, p.windowMs));
+            }
+
+            function between() {
+                state = 'between';
+                show('', 'wait');
+                timer = utils.registerTimer(setTimeout(nextTrial, 350));
+            }
+
+            function press() {
+                if (state === 'idle') return nextTrial();
+                if (state === 'wait') {
+                    clearTimeout(timer);
+                    early++;
+                    lastEl.textContent = 'cedo';
+                    state = 'between';
+                    show('<span class="rt-text">Cedo demais</span>', 'early');
+                    i--; // repete a rodada
+                    timer = utils.registerTimer(setTimeout(nextTrial, 900));
+                    return;
+                }
+                if (state === 'go') {
+                    clearTimeout(timer);
+                    const rt = Math.round(performance.now() - shownAt);
+                    rts.push(rt);
+                    hits++;
+                    lastEl.textContent = `${rt} ms`;
+                    return between();
+                }
+                if (state === 'nogo') {
+                    clearTimeout(timer);
+                    falseAlarms++;
+                    lastEl.textContent = 'não era';
+                    state = 'between';
+                    show('<span class="rt-text">Era para frear</span>', 'early');
+                    timer = utils.registerTimer(setTimeout(nextTrial, 900));
+                }
+            }
+
+            area.addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
+            area.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
+            document.addEventListener('keydown', function keyHandler(e) {
+                if (!container.isConnected || state === 'done') return document.removeEventListener('keydown', keyHandler);
+                if (e.key === ' ' && document.activeElement !== area) { e.preventDefault(); press(); }
+            });
+
+            function finish() {
+                state = 'done';
+                const sorted = [...rts].sort((a, b) => a - b);
+                const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : p.slowMs;
+                const speed = Math.max(0, Math.min(1, (p.slowMs - median) / (p.slowMs - p.fastMs)));
+                const goTotal = p.trials - nogoCount;
+                const hitRate = goTotal ? hits / goTotal : 0;
+                const brake = nogoCount ? rejections / nogoCount : 1;
+                const accuracy = p.nogo ? (hitRate + brake) / 2 : hitRate;
+                const score = Math.round(100 * Math.max(0, accuracy * (0.45 + 0.55 * speed) - early * 0.03));
+                onComplete({
+                    score,
+                    correct: hits + rejections,
+                    total: p.trials,
+                    time: Math.round((Date.now() - startTime) / 1000),
+                    detail: p.nogo
+                        ? `Mediana ${median} ms · freou ${rejections} de ${nogoCount}`
+                        : `Mediana ${median} ms · melhor ${sorted[0] ?? '·'} ms`
+                });
+            }
         }
     }
 ];

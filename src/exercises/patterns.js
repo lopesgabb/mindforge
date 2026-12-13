@@ -1,5 +1,5 @@
 import * as utils from '../core/utils.js';
-import { levelForDifficulty } from '../training/params.js';
+import { levelForDifficulty, colorPatternParams } from '../training/params.js';
 import { INTRUSO, intrusoTier } from '../content/intruso.js';
 import { generateSequence, sequenceTier, itemKey } from '../content/sequences.js';
 import { figureGroup } from '../ui/figures.js';
@@ -153,123 +153,121 @@ export const patterns = [
     {
         id: 'color-pattern',
         name: 'Padrão de Cores',
-        description: 'Guarde o desenho de cores na grade e refaça-o de memória.',
+        description: 'Guarde quais casas foram pintadas e de que cor, e refaça o desenho de memória.',
         category: 'patterns',
         icon: '',
-        init(container, difficulty, onComplete) {
-            const gridSize = difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5;
-            const totalRounds = difficulty === 1 ? 5 : difficulty === 2 ? 6 : 7;
-            const showTime = difficulty === 1 ? 4000 : difficulty === 2 ? 3000 : 2500;
+        init(container, difficulty, onComplete, opts = {}) {
+            const p = colorPatternParams(opts.level || levelForDifficulty(difficulty));
+            const cells = p.size * p.size;
+            const marked = Math.min(p.marked, cells - 2);
+            // Tons Ágora bem distintos entre si, também para quem confunde vermelho e verde.
+            const PALETTE = [
+                { id: 'tinta', name: 'tinta', color: '#1A1816' },
+                { id: 'bronze', name: 'bronze', color: '#B8873A' },
+                { id: 'azul', name: 'azul', color: '#1D4F91' },
+                { id: 'terracota', name: 'terracota', color: '#A63A2B' }
+            ].slice(0, p.colors);
             let round = 0;
-            let correct = 0;
+            let accSum = 0;
+            let perfect = 0;
             const startTime = Date.now();
 
-            const palette = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#8b5cf6', '#ec4899'];
-            const usedColors = palette.slice(0, difficulty === 1 ? 3 : difficulty === 2 ? 4 : 5);
-
-            function generatePattern() {
-                const cells = gridSize * gridSize;
-                return Array.from({ length: cells }, () =>
-                    usedColors[Math.floor(Math.random() * usedColors.length)]
-                );
-            }
+            const bar = () => `
+                <div class="exercise-score-bar">
+                    <span>Rodada <span class="score-value">${round}/${p.rounds}</span></span>
+                    <span>Perfeitos <span class="score-value">${perfect}</span></span>
+                </div>`;
 
             function showRound() {
-                if (round >= totalRounds) {
+                if (round >= p.rounds) {
                     const time = Math.round((Date.now() - startTime) / 1000);
-                    const score = Math.round((correct / totalRounds) * 100);
                     return onComplete({
-                        score,
-                        correct,
-                        total: totalRounds,
+                        score: Math.round((accSum / p.rounds) * 100),
+                        correct: perfect,
+                        total: p.rounds,
                         time,
-                        detail: `${correct}/${totalRounds} padrões corretos`
+                        detail: `${perfect} de ${p.rounds} desenhos perfeitos`
                     });
                 }
-
                 round++;
-                const pattern = generatePattern();
+                const pattern = Array(cells).fill(null);
+                utils.shuffleArray([...Array(cells).keys()]).slice(0, marked)
+                    .forEach((i, k) => { pattern[i] = PALETTE[k % PALETTE.length].id; });
+                const colorOf = (id) => PALETTE.find(c => c.id === id)?.color;
 
-                // Show phase
-                container.innerHTML = `
-                    <div class="exercise-score-bar">
-                        <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                        <span>Acertos: <span class="score-value">${correct}</span></span>
-                    </div>
+                container.innerHTML = `${bar()}
                     <div class="exercise-area">
-                        <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Memorize as cores!</p>
-                        <div class="color-grid" style="grid-template-columns: repeat(${gridSize}, 1fr); max-width: ${gridSize * 64}px;">
-                            ${pattern.map(color => `
-                                <div class="color-cell" style="background: ${color};"></div>
-                            `).join('')}
+                        <p class="exercise-prompt">Guarde as casas pintadas.</p>
+                        <div class="color-grid" style="grid-template-columns: repeat(${p.size}, 1fr);">
+                            ${pattern.map(id => `<span class="color-cell"${id ? ` style="background:${colorOf(id)}"` : ''}></span>`).join('')}
                         </div>
-                        <div class="progress-bar" style="width: 200px; margin-top: var(--sp-lg);">
-                            <div class="progress-fill" id="show-timer" style="width: 100%;"></div>
-                        </div>
-                    </div>
-                `;
-
+                        <div class="agora-meter thin show-meter"><span id="show-timer" style="width:100%"></span></div>
+                    </div>`;
                 const timerBar = container.querySelector('#show-timer');
                 utils.registerTimer(setTimeout(() => {
-                    timerBar.style.transition = `width ${showTime}ms linear`;
+                    timerBar.style.transition = `width ${p.showMs}ms linear`;
                     timerBar.style.width = '0%';
-                }, 50));
+                }, 30));
+                utils.registerTimer(setTimeout(() => askPattern(pattern, colorOf), p.showMs));
+            }
 
-                utils.registerTimer(setTimeout(() => {
-                    // Input phase
-                    let selectedColor = usedColors[0];
-                    const playerPattern = Array(pattern.length).fill(null);
-
-                    container.innerHTML = `
-                        <div class="exercise-score-bar">
-                            <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                            <span>Acertos: <span class="score-value">${correct}</span></span>
+            function askPattern(pattern, colorOf) {
+                let selected = PALETTE[0].id;
+                const player = Array(cells).fill(null);
+                container.innerHTML = `${bar()}
+                    <div class="exercise-area">
+                        <p class="exercise-prompt">Refaça o desenho.</p>
+                        <p class="exercise-hint">Escolha a cor embaixo e toque nas casas. Tocar de novo apaga.</p>
+                        <div class="color-grid" id="player-grid" style="grid-template-columns: repeat(${p.size}, 1fr);">
+                            ${pattern.map((_, i) => `<button type="button" class="color-cell" data-idx="${i}" aria-label="Casa ${i + 1}, vazia"></button>`).join('')}
                         </div>
-                        <div class="exercise-area">
-                            <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Reproduza o padrão!</p>
-                            <div class="color-grid" id="player-grid" style="grid-template-columns: repeat(${gridSize}, 1fr); max-width: ${gridSize * 64}px;">
-                                ${pattern.map((_, i) => `
-                                    <div class="color-cell" data-idx="${i}" style="background: var(--bg-tertiary); border: 2px solid var(--border-glass);"></div>
-                                `).join('')}
-                            </div>
-                            <div class="color-palette" id="color-palette">
-                                ${usedColors.map((c, i) => `
-                                    <div class="palette-color ${i === 0 ? 'active' : ''}" data-color="${c}" style="background: ${c};"></div>
-                                `).join('')}
-                            </div>
-                            <button class="btn btn-primary" id="check-pattern" style="margin-top: var(--sp-lg);">Verificar</button>
+                        <div class="color-palette" id="color-palette" role="radiogroup" aria-label="Cor">
+                            ${PALETTE.map((c, i) => `<button type="button" role="radio" aria-checked="${i === 0}" class="palette-color${i === 0 ? ' active' : ''}" data-color="${c.id}" aria-label="${c.name}" style="background:${c.color}"></button>`).join('')}
                         </div>
-                    `;
+                        <button type="button" class="btn btn-primary" id="check-pattern">Conferir</button>
+                    </div>`;
 
-                    const paletteEl = container.querySelector('#color-palette');
-                    paletteEl.addEventListener('click', (e) => {
-                        const pc = e.target.closest('.palette-color');
-                        if (!pc) return;
-                        selectedColor = pc.dataset.color;
-                        paletteEl.querySelectorAll('.palette-color').forEach(p => p.classList.remove('active'));
-                        pc.classList.add('active');
+                const paletteEl = container.querySelector('#color-palette');
+                paletteEl.addEventListener('click', (e) => {
+                    const pc = e.target.closest('.palette-color');
+                    if (!pc) return;
+                    selected = pc.dataset.color;
+                    paletteEl.querySelectorAll('.palette-color').forEach(b => {
+                        const on = b === pc;
+                        b.classList.toggle('active', on);
+                        b.setAttribute('aria-checked', String(on));
                     });
+                });
 
-                    const gridEl = container.querySelector('#player-grid');
-                    gridEl.addEventListener('click', (e) => {
-                        const cell = e.target.closest('.color-cell');
-                        if (!cell) return;
-                        const idx = parseInt(cell.dataset.idx);
-                        cell.style.background = selectedColor;
-                        cell.style.borderColor = 'transparent';
-                        playerPattern[idx] = selectedColor;
-                    });
+                const grid = container.querySelector('#player-grid');
+                grid.addEventListener('click', (e) => {
+                    const cell = e.target.closest('.color-cell');
+                    if (!cell || grid.dataset.done) return;
+                    const i = Number(cell.dataset.idx);
+                    player[i] = player[i] === selected ? null : selected;
+                    cell.style.background = player[i] ? colorOf(player[i]) : '';
+                    cell.setAttribute('aria-label', `Casa ${i + 1}, ${player[i] || 'vazia'}`);
+                });
 
-                    container.querySelector('#check-pattern').addEventListener('click', () => {
-                        let matchCount = 0;
-                        for (let i = 0; i < pattern.length; i++) {
-                            if (playerPattern[i] === pattern[i]) matchCount++;
-                        }
-                        const accuracy = matchCount / pattern.length;
-                        if (accuracy >= 0.8) correct++;
-                        utils.registerTimer(setTimeout(() => showRound(), 500));
+                container.querySelector('#check-pattern').addEventListener('click', (e) => {
+                    if (grid.dataset.done) return;
+                    grid.dataset.done = '1';
+                    e.currentTarget.disabled = true;
+                    // Acerto = casas pintadas certas menos casas pintadas a mais, sobre as casas do desenho.
+                    let hits = 0;
+                    let extra = 0;
+                    pattern.forEach((id, i) => {
+                        const cell = grid.children[i];
+                        if (id && player[i] === id) hits++;
+                        else if (!id && player[i]) extra++;
+                        if (id && player[i] !== id) { cell.classList.add('missed'); cell.style.background = colorOf(id); }
+                        if (!id && player[i]) cell.classList.add('extra');
                     });
-                }, showTime));
+                    const acc = Math.max(0, (hits - extra) / marked);
+                    accSum += acc;
+                    if (acc === 1) perfect++;
+                    utils.registerTimer(setTimeout(showRound, acc === 1 ? 700 : 1800));
+                });
             }
 
             showRound();

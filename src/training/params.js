@@ -107,3 +107,87 @@ export function ufovParams(level) {
         distractorRate: l < 8 ? 0 : Math.min(1, 0.35 + (l - 8) * 0.06)
     };
 }
+
+const lerp = (a, b, l) => a + (b - a) * levelProgress(clampL(l));
+
+/**
+ * Stroop: menos itens congruentes com a carga; a partir da 12, quando a palavra
+ * vem numa moldura, a regra se inverte (responda a palavra), o que treina troca de regra.
+ */
+export function stroopParams(level) {
+    const l = clampL(level);
+    return {
+        time: 45,
+        congruentRate: l <= 3 ? 0.3 : l <= 8 ? 0.15 : 0.08,
+        switchRate: l < 12 ? 0 : Math.min(0.45, 0.2 + (l - 12) * 0.03),
+        expected: Math.round(lerp(16, 28, l))
+    };
+}
+
+/** Rastreamento: bolas, alvos, velocidade e tempo de rastreio. */
+export function motParams(level) {
+    const l = clampL(level);
+    return {
+        total: Math.round(lerp(7, 14, l)),
+        targets: Math.min(5, 2 + Math.floor((l - 1) / 5)),
+        speed: +lerp(1.2, 3, l).toFixed(2),
+        trackTime: Math.round(lerp(5000, 10000, l) / 500) * 500,
+        rounds: 6
+    };
+}
+
+/** Tabela de Schulte: tamanho da grade e, a partir da 16, ordem decrescente. */
+export function schulteParams(level) {
+    const l = clampL(level);
+    return { size: l <= 3 ? 3 : l <= 9 ? 4 : 5, descending: l >= 16, expectedMs: Math.round(lerp(1300, 900, l)) };
+}
+
+/** Padrão de Cores: grade, casas pintadas, cores e tempo para memorizar. */
+export function colorPatternParams(level) {
+    const l = clampL(level);
+    return {
+        size: l <= 5 ? 3 : l <= 12 ? 4 : 5,
+        marked: Math.round(lerp(3, 10, l)),
+        colors: Math.min(4, 2 + Math.floor((l - 1) / 7)),
+        showMs: Math.round(lerp(4000, 2200, l)),
+        rounds: 6
+    };
+}
+
+/** Cálculo Rápido: faixa das contas (1 a 3) e meta de acertos líquidos em 60 s. */
+export function speedMathParams(level) {
+    const l = clampL(level);
+    const tier = l <= 6 ? 1 : l <= 13 ? 2 : 3;
+    const start = { 1: 1, 2: 7, 3: 14 }[tier];
+    return { tier, time: 60, expected: { 1: 18, 2: 13, 3: 9 }[tier] + (l - start) };
+}
+
+/** Memória Melódica: notas disponíveis e tamanho inicial. */
+export function melodyParams(level) {
+    const l = clampL(level);
+    return { notes: l <= 5 ? 4 : l <= 12 ? 6 : 8, start: l <= 8 ? 3 : l <= 15 ? 4 : 5 };
+}
+
+/** Ritmo: batidas, intervalos e tolerância do erro. */
+export function rhythmParams(level) {
+    const l = clampL(level);
+    return { rounds: 8, baseLength: 3 + Math.floor((l - 1) / 5), maxGap: Math.round(lerp(650, 380, l)), tolerance: Math.round(lerp(220, 90, l)) };
+}
+
+/**
+ * Reação e freio: até a carga 4 é reação simples. Depois entra o freio (Go/No-Go):
+ * algumas figuras pedem para não tocar, ficam mais parecidas com o sinal de tocar
+ * e a janela de resposta encurta.
+ */
+export function reactionParams(level) {
+    const l = clampL(level);
+    const nogo = l <= 4 ? null : l <= 10 ? ['square', 'outline'] : l <= 15 ? ['square', 'solid'] : ['circle', 'half'];
+    return {
+        trials: l <= 4 ? 8 : 20,
+        nogo,
+        nogoRate: l <= 4 ? 0 : Math.min(0.4, 0.25 + (l - 5) * 0.01),
+        windowMs: Math.round(lerp(1100, 550, l)),
+        fastMs: 260,
+        slowMs: Math.round(lerp(650, 480, l))
+    };
+}

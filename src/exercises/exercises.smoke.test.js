@@ -82,3 +82,41 @@ describe('exercícios de limiar aceitam o nível da carga', () => {
         expect(result.score).toBe(0);
     });
 });
+
+describe('cada exercício joga do começo ao fim nas cargas 1, 8 e 20', () => {
+    const CLICKABLE = 'button:not([disabled]), .memory-card, .simon-btn, .nback-cell';
+    for (const ex of all) {
+        for (const level of [1, 8, 20]) {
+            test(`${ex.id} na carga ${level}`, async () => {
+                const root = document.getElementById('root');
+                const errors = [];
+                const onError = (e) => errors.push(e.error || e.message);
+                window.addEventListener('error', onError);
+                let result = null;
+                ex.init(root, 2, (r) => { result = r; }, { level });
+                for (let step = 0; step < 400 && !result; step++) {
+                    const items = [...root.querySelectorAll(CLICKABLE)];
+                    const el = items[Math.floor(Math.random() * items.length)];
+                    if (el) {
+                        el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+                        el.click();
+                    }
+                    const input = root.querySelector('input:not([disabled])');
+                    if (input && step % 3 === 0) {
+                        input.value = '7';
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+                    }
+                    await vi.advanceTimersByTimeAsync(700);
+                }
+                window.removeEventListener('error', onError);
+                expect(errors).toEqual([]);
+                if (result) {
+                    expect(Number.isFinite(result.score)).toBe(true);
+                    expect(result.score).toBeGreaterThanOrEqual(0);
+                    expect(result.score).toBeLessThanOrEqual(100);
+                }
+            }, 30_000);
+        }
+    }
+});

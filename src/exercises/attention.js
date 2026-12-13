@@ -1,8 +1,8 @@
 import * as utils from '../core/utils.js';
-import { oddFinderParams, levelForDifficulty } from '../training/params.js';
+import { oddFinderParams, stroopParams, schulteParams, levelForDifficulty } from '../training/params.js';
 import { SHAPES, FILLS, figure } from '../ui/figures.js';
 /**
- * MindForge - Attention Exercises
+ * Mentis: exercícios de atenção
  * 1. Teste Stroop (Stroop Challenge)
  * 2. Encontre o Diferente (Focus Finder)
  * 3. Tabela de Schulte (Schulte Table)
@@ -15,104 +15,94 @@ export const attention = [
         description: 'A palavra diz uma cor e a tinta mostra outra. Responda a cor da tinta e ignore a palavra.',
         category: 'attention',
         icon: '',
-        init(container, difficulty, onComplete) {
-            const timeLimit = difficulty === 1 ? 45 : difficulty === 2 ? 40 : 35;
-            let timeLeft = timeLimit;
-            let correctCount = 0;
-            let totalCount = 0;
+        init(container, difficulty, onComplete, opts = {}) {
+            const p = stroopParams(opts.level || levelForDifficulty(difficulty));
+            let timeLeft = p.time;
+            let right = 0;
+            let wrong = 0;
             let timerInterval = null;
 
+            // Tons que leem bem sobre a pedra clara (amarelo some no fundo claro).
             const colorMap = {
-                // Tons que leem bem sobre a pedra clara (amarelo some no fundo claro, por isso PRETO)
-                'VERMELHO': '#B42318',
-                'AZUL': '#1D4F91',
-                'VERDE': '#1E6B37',
-                'PRETO': '#1A1816',
-                'ROXO': '#5E3A8C',
-                'LARANJA': '#C2410C'
+                VERMELHO: '#B42318',
+                AZUL: '#1D4F91',
+                VERDE: '#1E6B37',
+                PRETO: '#1A1816',
+                ROXO: '#5E3A8C',
+                LARANJA: '#C2410C'
+            };
+            const names = Object.keys(colorMap);
+            const pickName = (not) => {
+                let n;
+                do n = names[Math.floor(Math.random() * names.length)]; while (n === not);
+                return n;
             };
 
-            const colorNames = Object.keys(colorMap);
-            const colorValues = Object.values(colorMap);
-
-            function generateStroop() {
-                const wordIdx = Math.floor(Math.random() * colorNames.length);
-                let colorIdx = Math.floor(Math.random() * colorNames.length);
-                // For harder difficulty, always mismatch
-                if (difficulty >= 2) {
-                    while (colorIdx === wordIdx) colorIdx = Math.floor(Math.random() * colorNames.length);
-                }
-                return {
-                    word: colorNames[wordIdx],
-                    displayColor: colorValues[colorIdx],
-                    correctAnswer: colorNames[colorIdx]
-                };
+            function next() {
+                const word = pickName();
+                const ink = Math.random() < p.congruentRate ? word : pickName(word);
+                const framed = word !== ink && Math.random() < p.switchRate;
+                const answer = framed ? word : ink;
+                // A palavra e a tinta estão sempre entre as opções: só a regra decide.
+                const opts4 = new Set([word, ink]);
+                while (opts4.size < 4) opts4.add(pickName());
+                return { word, ink, framed, answer, options: utils.shuffleArray([...opts4]) };
             }
-
-            function renderStroop() {
-                const stroop = generateStroop();
-                const wordEl = container.querySelector('#stroop-word');
-                if (wordEl) {
-                    wordEl.textContent = stroop.word;
-                    wordEl.style.color = stroop.displayColor;
-                    wordEl.style.animation = 'none';
-                    wordEl.offsetHeight;
-                    wordEl.style.animation = 'popIn 0.2s ease';
-                }
-
-                // Generate 4 options (always include correct answer)
-                const optionNames = new Set([stroop.correctAnswer]);
-                while (optionNames.size < 4) {
-                    optionNames.add(colorNames[Math.floor(Math.random() * colorNames.length)]);
-                }
-                const options = utils.shuffleArray([...optionNames]);
-
-                const optionsEl = container.querySelector('#stroop-options');
-                optionsEl.innerHTML = options.map(name => `
-                    <button class="stroop-btn" data-color="${name}" style="border-color: ${colorMap[name]}; color: ${colorMap[name]};">
-                        ${name}
-                    </button>
-                `).join('');
-
-                return stroop;
-            }
-
-            let currentStroop = null;
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
-                    <span>Acertos: <span class="score-value" id="correct-count">0</span></span>
+                    <span>Tempo <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
+                    <span>Acertos <span class="score-value" id="correct-count">0</span></span>
                 </div>
                 <div class="exercise-area">
-                    <p style="color: var(--text-secondary); margin-bottom: var(--sp-sm); font-size: var(--fs-sm);">Qual é a COR da tinta?</p>
-                    <div class="stroop-word" id="stroop-word"></div>
+                    <p class="exercise-prompt">Qual é a cor da tinta?</p>
+                    ${p.switchRate ? '<p class="exercise-hint">Se a palavra vier numa moldura, responda o que está escrito.</p>' : ''}
+                    <div class="stroop-word" id="stroop-word" aria-live="polite"></div>
                     <div class="stroop-options" id="stroop-options"></div>
+                    <p class="exercise-hint">Teclas 1 a 4 também respondem.</p>
                 </div>
             `;
-
-            currentStroop = renderStroop();
-            // Set the initial stroop
             const wordEl = container.querySelector('#stroop-word');
-            wordEl.textContent = currentStroop.word;
-            wordEl.style.color = currentStroop.displayColor;
-
+            const optionsEl = container.querySelector('#stroop-options');
             const correctEl = container.querySelector('#correct-count');
             const timerEl = container.querySelector('#timer');
+            let current;
 
-            container.querySelector('#stroop-options').addEventListener('click', (e) => {
-                const btn = e.target.closest('.stroop-btn');
-                if (!btn) return;
-                totalCount++;
-                if (btn.dataset.color === currentStroop.correctAnswer) {
-                    correctCount++;
-                    correctEl.textContent = correctCount;
+            function render() {
+                current = next();
+                wordEl.textContent = current.word;
+                wordEl.style.color = colorMap[current.ink];
+                wordEl.classList.toggle('stroop-framed', current.framed);
+                wordEl.setAttribute('aria-label', `${current.word}, em tinta ${current.ink.toLowerCase()}${current.framed ? ', com moldura' : ''}`);
+                optionsEl.innerHTML = current.options.map((n, i) =>
+                    `<button type="button" class="stroop-btn" data-color="${n}"><kbd>${i + 1}</kbd> ${n}</button>`).join('');
+            }
+
+            function answer(name) {
+                if (timeLeft <= 0 || !name) return;
+                if (name === current.answer) {
+                    right++;
+                    correctEl.textContent = right;
+                } else {
+                    wrong++;
+                    wordEl.classList.remove('flash-wrong');
+                    void wordEl.offsetWidth;
+                    wordEl.classList.add('flash-wrong');
                 }
-                currentStroop = renderStroop();
-                wordEl.textContent = currentStroop.word;
-                wordEl.style.color = currentStroop.displayColor;
+                render();
+            }
+
+            optionsEl.addEventListener('click', (e) => answer(e.target.closest('.stroop-btn')?.dataset.color));
+            document.addEventListener('keydown', function keyHandler(e) {
+                if (!container.isConnected || timeLeft <= 0) {
+                    document.removeEventListener('keydown', keyHandler);
+                    return;
+                }
+                const i = Number(e.key) - 1;
+                if (i >= 0 && i < 4) answer(current.options[i]);
             });
 
+            render();
             timerInterval = utils.registerTimer(setInterval(() => {
                 timeLeft--;
                 timerEl.textContent = `${timeLeft}s`;
@@ -120,14 +110,14 @@ export const attention = [
                 if (timeLeft <= 5) timerEl.classList.remove('warning'), timerEl.classList.add('danger');
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
-                    const expected = difficulty === 1 ? 15 : difficulty === 2 ? 18 : 20;
-                    const score = Math.min(100, Math.round((correctCount / expected) * 100));
+                    // Erros descontam: chutar não compensa.
+                    const net = Math.max(0, right - wrong);
                     onComplete({
-                        score,
-                        correct: correctCount,
-                        total: totalCount,
-                        time: timeLimit,
-                        detail: `${correctCount} acertos em ${timeLimit}s`
+                        score: Math.min(100, Math.round((net / p.expected) * 100)),
+                        correct: right,
+                        total: right + wrong,
+                        time: p.time,
+                        detail: `${right} acertos e ${wrong} erros em ${p.time}s`
                     });
                 }
             }, 1000));
@@ -229,28 +219,26 @@ export const attention = [
     {
         id: 'schulte-table',
         name: 'Tabela de Schulte',
-        description: 'Toque os números de 1 a 25 em ordem, com o olhar fixo no centro.',
+        description: 'Toque os números em ordem o mais rápido que puder, varrendo a grade com o olhar.',
         category: 'attention',
         icon: '',
-        init(container, difficulty, onComplete) {
-            const gridSize = difficulty === 1 ? 4 : 5; // 4x4=16 or 5x5=25
-            const totalNumbers = gridSize * gridSize;
-            const numbers = Array.from({ length: totalNumbers }, (_, i) => i + 1);
-            const shuffled = utils.shuffleArray(numbers);
-            let nextNumber = 1;
+        init(container, difficulty, onComplete, opts = {}) {
+            const p = schulteParams(opts.level || levelForDifficulty(difficulty));
+            const total = p.size * p.size;
+            const order = Array.from({ length: total }, (_, i) => p.descending ? total - i : i + 1);
+            let step = 0;
+            let errors = 0;
             const startTime = Date.now();
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span>Próximo: <span class="score-value" id="next-num">1</span></span>
-                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="elapsed">0s</span></span>
+                    <span>Próximo <span class="score-value" id="next-num">${order[0]}</span></span>
+                    <span>Tempo <span class="score-value exercise-timer" id="elapsed">0s</span></span>
                 </div>
                 <div class="exercise-area">
-                    <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Clique nos números em ordem: 1, 2, 3...</p>
-                    <div class="schulte-grid" style="grid-template-columns: repeat(${gridSize}, 1fr);">
-                        ${shuffled.map(n => `
-                            <div class="schulte-cell" data-num="${n}">${n}</div>
-                        `).join('')}
+                    <p class="exercise-prompt">${p.descending ? `De ${total} até 1, em ordem decrescente.` : `De 1 até ${total}, em ordem.`}</p>
+                    <div class="schulte-grid" style="grid-template-columns: repeat(${p.size}, 1fr);">
+                        ${utils.shuffleArray(order).map(n => `<button type="button" class="schulte-cell" data-num="${n}">${n}</button>`).join('')}
                     </div>
                 </div>
             `;
@@ -258,46 +246,38 @@ export const attention = [
             const nextEl = container.querySelector('#next-num');
             const elapsedEl = container.querySelector('#elapsed');
             let elapsed = 0;
-
             const timerInterval = utils.registerTimer(setInterval(() => {
                 elapsed++;
                 elapsedEl.textContent = `${elapsed}s`;
-                if (elapsed > 30) elapsedEl.classList.add('warning');
-                if (elapsed > 60) elapsedEl.classList.remove('warning'), elapsedEl.classList.add('danger');
             }, 1000));
 
             container.querySelector('.schulte-grid').addEventListener('click', (e) => {
                 const cell = e.target.closest('.schulte-cell');
-                if (!cell || cell.classList.contains('done')) return;
-
-                const num = parseInt(cell.dataset.num);
-                if (num === nextNumber) {
-                    cell.classList.add('done');
-                    nextNumber++;
-                    nextEl.textContent = nextNumber <= totalNumbers ? nextNumber : '✓';
-
-                    if (nextNumber > totalNumbers) {
-                        clearInterval(timerInterval);
-                        const totalTime = Math.round((Date.now() - startTime) / 1000);
-                        // Score based on time: Difficulty 1(4x4): 30s=100, 90s=0. Difficulty 2+(5x5): 45s=100, 120s=0
-                        const perfectTime = gridSize === 4 ? 20 : 35;
-                        const worstTime = gridSize === 4 ? 90 : 120;
-                        const score = Math.min(100, Math.max(0, Math.round(((worstTime - totalTime) / (worstTime - perfectTime)) * 100)));
-
-                        utils.registerTimer(setTimeout(() => {
-                            onComplete({
-                                score: Math.max(10, score),
-                                correct: totalNumbers,
-                                total: totalNumbers,
-                                time: totalTime,
-                                detail: `Completou em ${totalTime}s`
-                            });
-                        }, 500));
-                    }
-                } else {
+                if (!cell || cell.classList.contains('done') || step >= total) return;
+                if (Number(cell.dataset.num) !== order[step]) {
+                    errors++;
                     cell.classList.add('wrong-flash');
                     utils.registerTimer(setTimeout(() => cell.classList.remove('wrong-flash'), 300));
+                    return;
                 }
+                cell.classList.add('done');
+                step++;
+                nextEl.textContent = step < total ? order[step] : '·';
+                if (step < total) return;
+
+                clearInterval(timerInterval);
+                const seconds = (Date.now() - startTime) / 1000;
+                const perfect = (total * p.expectedMs) / 1000;
+                const worst = perfect * 3;
+                const timeScore = 100 * (worst - seconds) / (worst - perfect);
+                const score = Math.round(Math.min(100, Math.max(5, timeScore - errors * 3)));
+                utils.registerTimer(setTimeout(() => onComplete({
+                    score,
+                    correct: total,
+                    total,
+                    time: Math.round(seconds),
+                    detail: `${total} números em ${Math.round(seconds)}s, ${errors} ${errors === 1 ? 'toque errado' : 'toques errados'}`
+                }), 400));
             });
         }
     }

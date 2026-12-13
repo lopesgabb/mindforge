@@ -1,3 +1,4 @@
+import { rhythmParams, levelForDifficulty } from '../training/params.js';
 /**
  * MindForge — Rhythm Challenge
  * Tap-based rhythm game using Web Audio API for beat generation.
@@ -10,17 +11,18 @@ export const rhythm = {
     description: 'Ouça o ritmo e reproduza-o tocando na tela, no tempo certo.',
     category: 'musical',
     icon: '<i class="ph ph-metronome"></i>',
-    init(container, difficulty, onComplete) {
-        const totalRounds = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
+    init(container, difficulty, onComplete, opts = {}) {
+        const rp = rhythmParams(opts.level || levelForDifficulty(difficulty));
+        const totalRounds = rp.rounds;
         let round = 0;
         let correct = 0;
         const startTime = Date.now();
 
         function generatePattern() {
-            const length = difficulty === 1 ? 3 + Math.floor(round / 2) : difficulty === 2 ? 4 + Math.floor(round / 2) : 5 + Math.floor(round / 3);
+            const length = rp.baseLength + Math.floor(round / 3);
             const beats = [];
             const minGap = 200;
-            const maxGap = difficulty === 1 ? 600 : difficulty === 2 ? 500 : 400;
+            const maxGap = rp.maxGap;
 
             let time = 0;
             for (let i = 0; i < Math.min(length, 8); i++) {
@@ -163,7 +165,7 @@ export const rhythm = {
                     }
 
                     const avgError = totalError / (comparisons - 1);
-                    const tolerance = difficulty === 1 ? 200 : difficulty === 2 ? 150 : 100;
+                    const tolerance = rp.tolerance;
 
                     const isCorrect = avgError < tolerance && Math.abs(normPlayer.length - normPattern.length) <= 1;
 
