@@ -16,6 +16,7 @@ import { renderExercise } from './ui/pages/exercise.js';
 const mindPages = () => import('./ui/pages/mind.js');
 const bodyPages = () => import('./ui/pages/body.js');
 const profilePages = () => import('./ui/pages/profile.js');
+const assessmentPage = () => import('./ui/pages/assessment.js');
 import { normalizeDifficulty } from './ui/categories.js';
 
 let currentPage = 'home';
@@ -154,6 +155,7 @@ async function handleRoute() {
             else await m.renderHabits(container);
             break;
         }
+        case 'assessment':  await (await assessmentPage()).renderAssessment(container); break;
         case 'dashboard':   await (await profilePages()).renderDashboard(container); break;
         case 'profile':     await (await profilePages()).renderProfile(container); break;
         default:            await renderHome(container);

@@ -50,6 +50,10 @@ export async function renderHome(container) {
     const rest = exercises.length - shown.length;
     const streakLabel = `${streak.current} ${streak.current === 1 ? 'dia seguido' : 'dias seguidos'}`;
 
+    const settings = await Storage.getSettings();
+    const general = await Storage.getGeneralStats();
+    const offerAssessment = !settings.assessedAt && (general.totalExercises || 0) < 5;
+
     const ctaLabel = state.completed ? 'Treino de hoje feito' : done > 0 ? 'Continuar o treino' : 'Entrar no treino';
 
     container.innerHTML = `
@@ -89,6 +93,13 @@ export async function renderHome(container) {
                 <span class="meta">${done}/${exercises.length}</span>
             </li>` : ''}
         </ol>
+
+        ${offerAssessment ? `
+        <a class="agora-callout" href="#assessment">
+            <span class="eyebrow">Primeiro passo</span>
+            <strong>Faça a prova de entrada</strong>
+            <span>Três exercícios, cerca de 4 minutos, para cada área começar na carga certa para você.</span>
+        </a>` : ''}
 
         <div class="agora-actions">
             <a class="btn btn-primary btn-lg" href="#daily">${ctaLabel}</a>

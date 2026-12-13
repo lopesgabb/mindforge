@@ -377,6 +377,21 @@ export async function recordLoadResult(exerciseId, score) {
     return { before, after: loads[exerciseId].level };
 }
 
+/**
+ * Define a carga de partida dos exercícios indicados, sem mexer nos que a pessoa
+ * já jogou no modo adaptativo (esses já têm carga medida de verdade).
+ */
+export async function seedLoads(exerciseIds, level) {
+    const loads = await getLoads();
+    const lvl = Math.max(Load.MIN_LEVEL, Math.min(Load.MAX_LEVEL, Math.round(Number(level)) || Load.DEFAULT_LEVEL));
+    const now = new Date().toISOString();
+    for (const id of exerciseIds) {
+        if (loads[id]?.history?.length) continue;
+        loads[id] = { level: lvl, best: lvl, sessions: 0, history: [], updatedAt: now };
+    }
+    await setKV('loads', loads);
+}
+
 export async function getSleepLog() {
     return await getKV('sleepLog', {});
 }

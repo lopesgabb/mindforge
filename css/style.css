@@ -2087,3 +2087,11 @@ button.color-cell:hover { border-color: var(--ink); }
 .ospan-grid .option-btn { font-family: var(--font-heading); font-size: 1.25rem; padding: 10px 0; }
 .ospan-actions { display: flex; justify-content: center; gap: var(--sp-sm); margin-top: var(--sp-lg); }
 .agora-ready { text-align: center; }
+
+/* Prova de entrada */
+.agora-callout { display: flex; flex-direction: column; gap: 4px; margin: var(--sp-md) 0; padding: var(--sp-md); border: 1px solid var(--ink); background: rgba(255, 255, 255, 0.4); color: var(--ink); text-decoration: none; transition: background 0.2s ease; }
+.agora-callout:hover, .agora-callout:focus-visible { background: rgba(255, 255, 255, 0.7); }
+.agora-callout strong { font-family: var(--font-heading); font-weight: 500; font-size: 1.5rem; line-height: 1.1; }
+.agora-callout span:last-child { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.45; }
+li.agora-index-row { cursor: default; }
+li.agora-index-row:hover { background: none; padding-left: 0; }
