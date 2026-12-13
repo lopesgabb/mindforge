@@ -1,33 +1,41 @@
 /**
- * MindForge - Train Pages
+ * Mentis: treino livre (áreas, exercícios e escolha de carga)
  */
 import * as Storage from '../../data/storage.js';
 import { Exercises } from '../../exercises/index.js';
 import { CATEGORIES, findExercise, normalizeDifficulty } from '../categories.js';
+import { toRoman } from '../roman.js';
+import { DEFAULT_LEVEL } from '../../training/load.js';
+
+async function loadsFor(list) {
+    const stored = await Storage.getLoads();
+    return Object.fromEntries(list.map(ex => [ex.id, stored[ex.id]?.level ?? DEFAULT_LEVEL]));
+}
 
 export async function renderTrain(container) {
+    const entries = Object.entries(CATEGORIES).filter(([key]) => (Exercises[key] || []).length > 0);
+
     container.innerHTML = `
-        <div class="page-header" style="animation: fadeInUp 0.4s ease;">
-            <h1><i class="ph ph-brain"></i> Treino Cognitivo</h1>
-            <p>Escolha uma categoria para treinar</p>
-        </div>
-        <div class="category-grid" style="animation: fadeInUp 0.5s ease;">
-            ${Object.entries(CATEGORIES).map(([key, cat]) => {
-                const catExercises = Exercises[key] || [];
-                if (catExercises.length === 0) return '';
-                return `
-                    <div class="category-card" data-nav="#train/${key}">
-                        <div class="category-icon ${key}">${cat.icon}</div>
-                        <div class="category-info">
-                            <div class="category-name">${cat.name}</div>
-                            <div class="category-desc">${cat.desc}</div>
-                        </div>
-                        <div style="font-size:var(--fs-xs);color:var(--text-muted);flex-shrink:0;">${catExercises.length}</div>
-                        <div class="category-arrow">→</div>
-                    </div>
-                `;
-            }).join('')}
-        </div>
+        <header class="agora-head">
+            <div class="eyebrow">Treino livre</div>
+            <h1 class="agora-h1">Escolha <em>o que treinar.</em></h1>
+            <p class="agora-lead">Cada exercício guarda a sua carga. Ela sobe quando você vai bem e alivia quando pesa demais.</p>
+        </header>
+        <div class="grega" aria-hidden="true"></div>
+        <ol class="agora-index">
+            ${entries.map(([key, cat], i) => `
+                <li>
+                    <a class="agora-index-row" href="#train/${key}">
+                        <span class="num">${toRoman(i + 1)}</span>
+                        <span class="body">
+                            <span class="name">${cat.name} <i class="word">${cat.word}</i></span>
+                            <span class="desc">${cat.desc}</span>
+                        </span>
+                        <span class="meta">${Exercises[key].length}</span>
+                    </a>
+                </li>
+            `).join('')}
+        </ol>
     `;
 }
 
@@ -35,28 +43,33 @@ export async function renderCategoryExercises(container, category) {
     const cat = CATEGORIES[category];
     const exercises = Exercises[category] || [];
     if (!cat || exercises.length === 0) { location.hash = '#train'; return; }
+    const loads = await loadsFor(exercises);
 
     container.innerHTML = `
-        <div class="back-header" style="animation: fadeInUp 0.3s ease;">
-            <button class="exercise-back-btn" data-nav="#train">←</button>
-            <h2>${cat.icon} ${cat.name}</h2>
-        </div>
-        <p style="color: var(--text-secondary); margin-bottom: var(--sp-xl); animation: fadeInUp 0.4s ease;">${cat.desc}</p>
-        <div class="exercise-list" style="animation: fadeInUp 0.5s ease;">
-            ${exercises.map(ex => `
-                <div class="exercise-item" data-id="${ex.id}">
-                    <span class="exercise-item-icon">${ex.icon}</span>
-                    <div class="exercise-item-info">
-                        <div class="exercise-item-name">${ex.name}</div>
-                        <div class="exercise-item-desc">${ex.description}</div>
-                    </div>
-                    <div class="category-arrow">→</div>
-                </div>
+        <header class="agora-head">
+            <a class="agora-back" href="#train">← Treino livre</a>
+            <div class="eyebrow">${cat.word}</div>
+            <h1 class="agora-h1">${cat.name}</h1>
+            <p class="agora-lead">${cat.desc}</p>
+        </header>
+        <div class="grega" aria-hidden="true"></div>
+        <ol class="agora-index">
+            ${exercises.map((ex, i) => `
+                <li>
+                    <button type="button" class="agora-index-row" data-id="${ex.id}">
+                        <span class="num">${toRoman(i + 1)}</span>
+                        <span class="body">
+                            <span class="name">${ex.name}</span>
+                            <span class="desc">${ex.description}</span>
+                        </span>
+                        <span class="meta">CARGA ${toRoman(loads[ex.id])}</span>
+                    </button>
+                </li>
             `).join('')}
-        </div>
+        </ol>
     `;
 
-    container.querySelectorAll('.exercise-item').forEach(item => {
+    container.querySelectorAll('[data-id]').forEach(item => {
         item.addEventListener('click', () => showDifficultyPicker(item.dataset.id));
     });
 }
@@ -64,41 +77,51 @@ export async function renderCategoryExercises(container, category) {
 export async function showDifficultyPicker(exerciseId) {
     const exercise = findExercise(exerciseId);
     if (!exercise) return;
-    const settings = await Storage.getSettings();
+    const cat = CATEGORIES[exercise.category] || { name: exercise.category };
+    const level = await Storage.getLoadLevel(exerciseId);
 
     const overlay = document.createElement('div');
     overlay.className = 'modal';
     overlay.innerHTML = `
         <div class="modal-backdrop" id="diff-backdrop"></div>
-        <div class="modal-content glass-card" style="text-align: center;">
-            <div style="font-size: 3rem; margin-bottom: var(--sp-md);">${exercise.icon}</div>
-            <h3 style="font-family: var(--font-heading); font-weight: 700; margin-bottom: var(--sp-sm);">${exercise.name}</h3>
-            <p style="color: var(--text-secondary); font-size: var(--fs-sm); margin-bottom: var(--sp-lg);">${exercise.description}</p>
-            <p style="color: var(--text-muted); font-size: var(--fs-sm); margin-bottom: var(--sp-md);">Escolha a dificuldade:</p>
-            <div class="difficulty-selector">
-                <button class="diff-btn ${settings.difficulty === 1 ? 'active' : ''}" data-diff="1">Fácil<span class="diff-stars"><i class="ph-fill ph-star"></i></span></button>
-                <button class="diff-btn ${settings.difficulty === 2 ? 'active' : ''}" data-diff="2">Médio<span class="diff-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span></button>
-                <button class="diff-btn ${settings.difficulty === 3 ? 'active' : ''}" data-diff="3">Difícil<span class="diff-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span></button>
+        <div class="modal-content agora-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+            <div class="eyebrow">${cat.name}</div>
+            <h2 class="agora-sheet-title" id="sheet-title">${exercise.name}</h2>
+            <p class="agora-lead">${exercise.description}</p>
+            <div class="agora-load">
+                <span class="eyebrow">Sua carga</span>
+                <span class="agora-load-value">${toRoman(level)}</span>
+                <span class="agora-load-of">de XX</span>
             </div>
-            <button class="btn btn-primary btn-block btn-lg" id="play-exercise">Jogar <i class="ph-fill ph-play-circle"></i></button>
+            <button class="btn btn-primary btn-block btn-lg" id="play-adaptive">Treinar na sua carga</button>
+            <details class="agora-free">
+                <summary>Jogar sem mexer na carga</summary>
+                <div class="difficulty-selector">
+                    <button class="diff-btn" data-diff="1">Leve</button>
+                    <button class="diff-btn" data-diff="2">Médio</button>
+                    <button class="diff-btn" data-diff="3">Pesado</button>
+                </div>
+            </details>
         </div>
     `;
 
     document.body.appendChild(overlay);
-    let selectedDiff = normalizeDifficulty(settings.difficulty);
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
 
+    overlay.querySelector('#diff-backdrop').addEventListener('click', close);
+    overlay.querySelector('#play-adaptive').addEventListener('click', () => {
+        close();
+        location.hash = `#exercise/${exerciseId}/auto`;
+    });
     overlay.querySelectorAll('.diff-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            overlay.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedDiff = normalizeDifficulty(btn.dataset.diff);
+        btn.addEventListener('click', async () => {
+            const diff = normalizeDifficulty(btn.dataset.diff);
+            await Storage.updateSettings({ difficulty: diff });
+            close();
+            location.hash = `#exercise/${exerciseId}/${diff}`;
         });
     });
-
-    overlay.querySelector('#diff-backdrop').addEventListener('click', () => overlay.remove());
-    overlay.querySelector('#play-exercise').addEventListener('click', async () => {
-        await Storage.updateSettings({ difficulty: selectedDiff });
-        overlay.remove();
-        location.hash = `#exercise/${exerciseId}/${selectedDiff}`;
-    });
+    overlay.querySelector('#play-adaptive').focus();
 }

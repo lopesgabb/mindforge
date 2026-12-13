@@ -9,7 +9,7 @@ import { ufovExposure } from '../training/params.js';
 export const ufov = {
     id: 'ufov-training',
     name: 'Campo Visual (UFOV)',
-    description: 'Identifique o objeto central e localize o alvo na periferia. Baseado no estudo clínico ACTIVE com resultados comprovados.',
+    description: 'Diga o que apareceu no centro e onde surgiu o alvo na borda, num piscar de olhos. Inspirado na tarefa de campo visual usada no estudo ACTIVE.',
     category: 'advanced',
     icon: '<i class="ph ph-eye"></i>',
     init(container, difficulty, onComplete, opts = {}) {

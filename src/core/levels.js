@@ -1,19 +1,19 @@
 /**
- * MindForge Levels & XP System
+ * Mentis: níveis e XP (a escada da academia)
  */
 
 const LEVELS = [
-    { level: 0, name: 'Novato', minXP: 0, icon: '<i class="ph ph-plant"></i>' },
+    { level: 0, name: 'Ouvinte', minXP: 0, icon: '<i class="ph ph-plant"></i>' },
     { level: 1, name: 'Aprendiz', minXP: 100, icon: '<i class="ph ph-book-open"></i>' },
-    { level: 2, name: 'Curioso', minXP: 250, icon: '<i class="ph ph-magnifying-glass"></i>' },
-    { level: 3, name: 'Pensador', minXP: 500, icon: '<i class="ph ph-lightbulb"></i>' },
-    { level: 4, name: 'Analista', minXP: 800, icon: '<i class="ph ph-compass-tool"></i>' },
-    { level: 5, name: 'Estrategista', minXP: 1200, icon: '<i class="ph ph-strategy"></i>' },
-    { level: 6, name: 'Sábio', minXP: 1800, icon: '<i class="ph ph-graduation-cap"></i>' },
-    { level: 7, name: 'Brilhante', minXP: 2500, icon: '<i class="ph ph-sparkle"></i>' },
-    { level: 8, name: 'Gênio', minXP: 3500, icon: '<i class="ph ph-dna"></i>' },
-    { level: 9, name: 'Mestre Mental', minXP: 5000, icon: '<i class="ph ph-brain"></i>' },
-    { level: 10, name: 'Lenda', minXP: 7500, icon: '<i class="ph ph-crown"></i>' }
+    { level: 2, name: 'Discípulo', minXP: 250, icon: '<i class="ph ph-magnifying-glass"></i>' },
+    { level: 3, name: 'Estudioso', minXP: 500, icon: '<i class="ph ph-lightbulb"></i>' },
+    { level: 4, name: 'Pensador', minXP: 800, icon: '<i class="ph ph-compass-tool"></i>' },
+    { level: 5, name: 'Dialético', minXP: 1200, icon: '<i class="ph ph-strategy"></i>' },
+    { level: 6, name: 'Retórico', minXP: 1800, icon: '<i class="ph ph-graduation-cap"></i>' },
+    { level: 7, name: 'Filósofo', minXP: 2500, icon: '<i class="ph ph-sparkle"></i>' },
+    { level: 8, name: 'Sábio', minXP: 3500, icon: '<i class="ph ph-dna"></i>' },
+    { level: 9, name: 'Mestre', minXP: 5000, icon: '<i class="ph ph-brain"></i>' },
+    { level: 10, name: 'Escolarca', minXP: 7500, icon: '<i class="ph ph-crown"></i>' }
 ];
 
 export function getLevelForXP(xp) {

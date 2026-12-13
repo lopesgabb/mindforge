@@ -7,7 +7,7 @@ import * as Audio from '../core/audio.js';
 export const rhythm = {
     id: 'rhythm-challenge',
     name: 'Desafio de Ritmo',
-    description: 'Ouça o padrão rítmico e reproduza tocando na tela. Treina processamento auditivo e coordenação motora.',
+    description: 'Ouça o ritmo e reproduza-o tocando na tela, no tempo certo.',
     category: 'musical',
     icon: '<i class="ph ph-metronome"></i>',
     init(container, difficulty, onComplete) {

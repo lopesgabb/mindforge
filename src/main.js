@@ -13,8 +13,8 @@ import { renderHome } from './ui/pages/home.js';
 import { renderDaily } from './ui/pages/daily.js';
 import { renderTrain, renderCategoryExercises } from './ui/pages/train.js';
 import { renderExercise } from './ui/pages/exercise.js';
-import { renderBody, renderHIIT } from './ui/pages/body.js';
-import { renderMind, renderBreathing, renderSleep } from './ui/pages/mind.js';
+import { renderHIIT } from './ui/pages/body.js';
+import { renderHabits, renderBreathing, renderSleep } from './ui/pages/mind.js';
 import { renderDashboard, renderProfile } from './ui/pages/profile.js';
 import { normalizeDifficulty } from './ui/categories.js';
 
@@ -136,14 +136,15 @@ async function handleRoute() {
             else await renderTrain(container);
             break;
         case 'exercise':    await renderExercise(container, parts[1], parts[2] === 'auto' ? 'auto' : normalizeDifficulty(parts[2])); break;
+        case 'habits':      await renderHabits(container); break;
         case 'body':
             if (parts[1] === 'hiit') await renderHIIT(container);
-            else await renderBody(container);
+            else await renderHabits(container);
             break;
         case 'mind':
             if (parts[1] === 'breathing') await renderBreathing(container);
             else if (parts[1] === 'sleep') await renderSleep(container);
-            else await renderMind(container);
+            else await renderHabits(container);
             break;
         case 'dashboard':   await renderDashboard(container); break;
         case 'profile':     await renderProfile(container); break;
@@ -158,7 +159,7 @@ function updateNav(page) {
             itemPage === page ||
             (page === 'exercise' && itemPage === 'train') ||
             (page === 'daily' && itemPage === 'home') ||
-            (page === 'dashboard' && itemPage === 'profile')
+            ((page === 'body' || page === 'mind') && itemPage === 'habits')
         );
     });
 }

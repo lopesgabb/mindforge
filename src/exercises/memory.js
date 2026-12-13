@@ -12,7 +12,7 @@ export const memory = [
     {
         id: 'memory-cards',
         name: 'Cartas de Memória',
-        description: 'Encontre todos os pares de cartas iguais virando duas de cada vez.',
+        description: 'Vire duas cartas por vez e encontre todos os pares. Lembre onde cada figura apareceu.',
         category: 'memory',
         icon: '🃏',
         init(container, difficulty, onComplete) {
@@ -112,7 +112,7 @@ export const memory = [
     {
         id: 'sequence-recall',
         name: 'Sequência de Cores',
-        description: 'Memorize e repita a sequência de cores que acende. A sequência cresce a cada rodada!',
+        description: 'Repita a sequência que acende. Ela ganha um passo a cada rodada.',
         category: 'memory',
         icon: '🟢',
         init(container, difficulty, onComplete, opts = {}) {
@@ -222,7 +222,7 @@ export const memory = [
     {
         id: 'number-memory',
         name: 'Memória Numérica',
-        description: 'Memorize o número exibido e digite-o corretamente. Os números ficam mais longos!',
+        description: 'Guarde o número que aparece e digite-o de volta. Cada acerto traz um dígito a mais.',
         category: 'memory',
         icon: '🔢',
         init(container, difficulty, onComplete, opts = {}) {

@@ -1,10 +1,11 @@
 /**
- * MindForge - Daily Challenge System
+ * Mentis: treino do dia
  */
 import * as Storage from '../data/storage.js';
 import { Exercises } from '../exercises/index.js';
 
 import { getTodayRiddle, normalizeText } from './riddles.js';
+import { escapeHTML } from '../ui/modals.js';
 
 export const categories = ['memory', 'logic', 'speed', 'attention', 'advanced'];
 
@@ -29,72 +30,54 @@ export function getTodayExercises() {
     const riddle = getTodayRiddle();
     exercises.push({
         id: 'daily-riddle',
-        name: 'Enigma Diário',
-        description: 'Desafio extra de raciocínio lógico. Pense fora da caixa para decifrar.',
+        name: 'Enigma do dia',
+        description: 'Uma pergunta para pensar devagar. A resposta óbvia costuma ser a errada.',
         category: 'logic',
-        icon: '🔮',
+        icon: '',
         init(container, difficulty, onComplete) {
             const startTime = Date.now();
             container.innerHTML = `
-                <div class="exercise-area" style="text-align: center; max-width: 500px; margin: 0 auto;">
-                    <div style="font-size: 3rem; margin-bottom: var(--sp-md);">🔮</div>
-                    <h3 style="font-size: var(--fs-lg); font-weight: 700; margin-bottom: var(--sp-md);">Enigma de Hoje</h3>
-                    <p style="font-size: var(--fs-md); line-height: 1.6; margin-bottom: var(--sp-lg); color: var(--text-primary); font-style: italic;">
-                        "${riddle.question}"
-                    </p>
-                    <div style="display: flex; flex-direction: column; gap: var(--sp-md); width: 100%;">
-                        <input type="text" class="math-input" id="riddle-input" placeholder="Sua resposta..." style="width: 100%; text-align: center;" autocomplete="off" autofocus>
-                        <button class="btn btn-primary btn-block" id="riddle-submit">Responder</button>
-                    </div>
-                    <div id="riddle-feedback" class="hidden" style="margin-top: var(--sp-lg); font-size: var(--fs-sm); line-height: 1.5; text-align: left; padding: var(--sp-md); border-radius: 8px; background: var(--bg-glass); border: 1px solid var(--border-glass);"></div>
+                <div class="exercise-area riddle">
+                    <div class="eyebrow">Enigma de hoje</div>
+                    <p class="riddle-question">${escapeHTML(riddle.question)}</p>
+                    <form class="riddle-form" id="riddle-form">
+                        <label class="sr-only" for="riddle-input">Sua resposta</label>
+                        <input type="text" class="math-input" id="riddle-input" placeholder="Sua resposta" autocomplete="off" maxlength="80">
+                        <button class="btn btn-primary btn-block" type="submit">Responder</button>
+                    </form>
+                    <div id="riddle-feedback" class="riddle-feedback hidden" role="status"></div>
                 </div>
             `;
 
+            const form = container.querySelector('#riddle-form');
             const inputEl = container.querySelector('#riddle-input');
-            const submitBtn = container.querySelector('#riddle-submit');
             const feedbackEl = container.querySelector('#riddle-feedback');
-
             inputEl.focus();
 
-            function check() {
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
                 const userAns = normalizeText(inputEl.value);
                 if (!userAns) return;
-
-                inputEl.disabled = true;
-                submitBtn.disabled = true;
+                form.querySelectorAll('input, button').forEach(el => { el.disabled = true; });
 
                 const isCorrect = riddle.answers.some(ans => normalizeText(ans) === userAns);
-                
                 feedbackEl.classList.remove('hidden');
-                if (isCorrect) {
-                    feedbackEl.style.borderColor = 'var(--green-500)';
-                    feedbackEl.innerHTML = `
-                        <p style="font-weight: 700; color: var(--green-400); margin-bottom: var(--sp-xs);">Resposta Correta! 🎉</p>
-                        <p style="color: var(--text-secondary);">${riddle.explanation}</p>
-                    `;
-                } else {
-                    feedbackEl.style.borderColor = 'var(--red-500)';
-                    feedbackEl.innerHTML = `
-                        <p style="font-weight: 700; color: var(--red-400); margin-bottom: var(--sp-xs);">Resposta Incorreta... 😢</p>
-                        <p style="color: var(--text-secondary); margin-bottom: var(--sp-xs);">A resposta aceita era: <strong>${riddle.answers[0]}</strong></p>
-                        <p style="color: var(--text-secondary);">${riddle.explanation}</p>
-                    `;
-                }
-
-                setTimeout(() => {
-                    onComplete({
-                        score: isCorrect ? 100 : 0,
-                        correct: isCorrect ? 1 : 0,
-                        total: 1,
-                        time: Math.round((Date.now() - startTime) / 1000),
-                        detail: isCorrect ? 'Enigma resolvido' : 'Enigma incorreto'
-                    });
-                }, 4000);
-            }
-
-            submitBtn.addEventListener('click', check);
-            inputEl.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') check();
+                feedbackEl.classList.add(isCorrect ? 'correct' : 'wrong');
+                feedbackEl.innerHTML = `
+                    <p class="riddle-verdict">${isCorrect ? 'Isso mesmo.' : 'Não foi dessa vez.'}</p>
+                    ${isCorrect ? '' : `<p>A resposta era <strong>${escapeHTML(riddle.answers[0])}</strong>.</p>`}
+                    <p>${escapeHTML(riddle.explanation)}</p>
+                    <button class="btn btn-primary btn-block" type="button" id="riddle-next">Continuar</button>
+                `;
+                const next = feedbackEl.querySelector('#riddle-next');
+                next.focus();
+                next.addEventListener('click', () => onComplete({
+                    score: isCorrect ? 100 : 0,
+                    correct: isCorrect ? 1 : 0,
+                    total: 1,
+                    time: Math.round((Date.now() - startTime) / 1000),
+                    detail: isCorrect ? 'Enigma resolvido' : 'Enigma não resolvido'
+                }), { once: true });
             });
         }
     });

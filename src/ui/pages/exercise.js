@@ -7,6 +7,7 @@ import { CATEGORIES, findExercise, normalizeDifficulty } from '../categories.js'
 import { levelToDifficulty, describeChange } from '../../training/load.js';
 import { escapeHTML } from '../modals.js';
 import { laurelScore, scoreZone } from '../laurel.js';
+import { toRoman } from '../roman.js';
 
 export async function renderExercise(container, exerciseId, difficultyParam) {
     const exercise = findExercise(exerciseId);
@@ -15,16 +16,16 @@ export async function renderExercise(container, exerciseId, difficultyParam) {
     const adaptive = difficultyParam === 'auto';
     const level = adaptive ? await Storage.getLoadLevel(exerciseId) : null;
     const difficulty = adaptive ? levelToDifficulty(level) : normalizeDifficulty(difficultyParam);
-    const cat = CATEGORIES[exercise.category] || { icon: '<i class="ph ph-file-text"></i>', name: exercise.category };
+    const cat = CATEGORIES[exercise.category] || { name: exercise.category };
 
     container.innerHTML = `
         <div class="exercise-view">
             <div class="exercise-header">
                 <div class="exercise-header-left">
-                    <button class="exercise-back-btn" id="exercise-back">←</button>
+                    <button class="exercise-back-btn" id="exercise-back" aria-label="Voltar">←</button>
                     <div>
-                        <div class="exercise-title">${exercise.name}</div>
-                        <div style="font-size: var(--fs-xs); color: var(--text-muted);">${cat.icon} ${cat.name} • ${adaptive ? `Nível ${level}` : '<i class="ph-fill ph-star"></i>'.repeat(difficulty)}</div>
+                        <div class="eyebrow">${cat.name} · ${adaptive ? `Carga ${toRoman(level)}` : ['Leve', 'Médio', 'Pesado'][difficulty - 1]}</div>
+                        <h1 class="exercise-title">${exercise.name}</h1>
                     </div>
                 </div>
             </div>
@@ -53,7 +54,7 @@ export function showExerciseResults(container, exercise, result, xp, difficulty,
         <div class="results-container">
             <div class="eyebrow">${escapeHTML(exercise.name)}</div>
             ${laurelScore(result.score)}
-            <div class="results-change">${scoreZone(result.score)}</div>
+            ${difficulty === 'auto' ? `<div class="results-change">${scoreZone(result.score)}</div>` : ''}
             ${change ? `<h2 class="results-title">${describeChange(change.before, change.after)}</h2>` : ''}
             <div class="results-detail">${result.detail}</div>
             ${result.time ? `<div class="results-detail">${result.time} s</div>` : ''}

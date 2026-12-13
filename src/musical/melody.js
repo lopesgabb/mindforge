@@ -8,7 +8,7 @@ import * as Audio from '../core/audio.js';
 export const melody = {
     id: 'melody-memory',
     name: 'Memória de Melodia',
-    description: 'Ouça a sequência de notas e reproduza no piano virtual. Ativa todo o córtex cerebral simultaneamente.',
+    description: 'Ouça a sequência de notas e toque-a de volta no piano.',
     category: 'musical',
     icon: '<i class="ph ph-piano-keys"></i>',
     init(container, difficulty, onComplete) {

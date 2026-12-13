@@ -10,7 +10,7 @@ export const speed = [
     {
         id: 'speed-math',
         name: 'Matemática Rápida',
-        description: 'Resolva o máximo de contas possível em 60 segundos!',
+        description: 'Resolva o máximo de contas em 60 segundos, sem papel.',
         category: 'speed',
         icon: '🧮',
         init(container, difficulty, onComplete) {
@@ -122,7 +122,7 @@ export const speed = [
     {
         id: 'quick-match',
         name: 'Comparação Rápida',
-        description: 'Dois itens aparecem — decida rapidamente se são iguais ou diferentes!',
+        description: 'Dois itens aparecem. Decida, rápido e sem errar, se são iguais.',
         category: 'speed',
         icon: '<i class="ph ph-lightning"></i>',
         init(container, difficulty, onComplete) {
@@ -222,7 +222,7 @@ export const speed = [
     {
         id: 'reaction-time',
         name: 'Tempo de Reação',
-        description: 'Clique o mais rápido possível quando a tela ficar verde!',
+        description: 'Toque assim que o sinal mudar. Tocar antes conta como erro.',
         category: 'speed',
         icon: '<i class="ph ph-target"></i>',
         init(container, difficulty, onComplete) {

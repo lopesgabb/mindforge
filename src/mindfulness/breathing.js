@@ -8,7 +8,7 @@ import * as utils from '../core/utils.js';
 export const breathing = {
     id: 'breathing',
     name: 'Respiração Guiada',
-    description: 'Exercícios respiratórios com animação para aumentar foco, reduzir estresse e melhorar a substância cinzenta do córtex pré-frontal.',
+    description: 'Ritmos de respiração guiados para desacelerar.',
     icon: '<i class="ph ph-wind"></i>',
 
     techniques: [

@@ -10,7 +10,7 @@ export const logic = [
     {
         id: 'number-sequence',
         name: 'Sequência Numérica',
-        description: 'Descubra o padrão e complete a sequência numérica.',
+        description: 'Descubra a regra por trás da sequência e escreva o próximo número.',
         category: 'logic',
         icon: '🔢',
         init(container, difficulty, onComplete) {
@@ -165,7 +165,7 @@ export const logic = [
     {
         id: 'pattern-matrix',
         name: 'Matriz de Padrões',
-        description: 'Encontre o padrão e escolha a forma que completa a matriz.',
+        description: 'Ache a regra que liga as formas e escolha a peça que falta.',
         category: 'logic',
         icon: '🔲',
         init(container, difficulty, onComplete) {
@@ -301,7 +301,7 @@ export const logic = [
     {
         id: 'word-analogy',
         name: 'Analogias',
-        description: '"A está para B assim como C está para...?" Complete a relação lógica.',
+        description: 'A está para B assim como C está para quê? Ache a relação e complete.',
         category: 'logic',
         icon: '🔗',
         init(container, difficulty, onComplete) {

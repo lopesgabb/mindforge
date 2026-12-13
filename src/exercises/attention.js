@@ -10,7 +10,7 @@ export const attention = [
     {
         id: 'stroop-test',
         name: 'Teste Stroop',
-        description: 'A palavra diz uma cor, mas está pintada de outra. Selecione a COR da tinta, não a palavra!',
+        description: 'A palavra diz uma cor e a tinta mostra outra. Responda a cor da tinta e ignore a palavra.',
         category: 'attention',
         icon: '🎨',
         init(container, difficulty, onComplete) {
@@ -133,7 +133,7 @@ export const attention = [
     {
         id: 'focus-finder',
         name: 'Encontre o Diferente',
-        description: 'Encontre o emoji diferente escondido entre os iguais o mais rápido possível!',
+        description: 'Ache o único item diferente no meio dos iguais.',
         category: 'attention',
         icon: '<i class="ph ph-magnifying-glass"></i>',
         init(container, difficulty, onComplete) {
@@ -226,7 +226,7 @@ export const attention = [
     {
         id: 'schulte-table',
         name: 'Tabela de Schulte',
-        description: 'Clique nos números de 1 a 25 na ordem correta o mais rápido possível!',
+        description: 'Toque os números de 1 a 25 em ordem, com o olhar fixo no centro.',
         category: 'attention',
         icon: '🔢',
         init(container, difficulty, onComplete) {

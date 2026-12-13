@@ -7,7 +7,7 @@ import * as Storage from '../data/storage.js';
 export const sleep = {
     id: 'sleep-tracker',
     name: 'Registro de Sono',
-    description: 'Registre seu sono diariamente. O sistema glinfático limpa toxinas cerebrais durante o sono, sendo crucial para memória e inteligência fluida.',
+    description: 'Anote como dormiu e acompanhe a semana.',
     icon: '<i class="ph ph-moon"></i>',
 
     hygieneTips: [

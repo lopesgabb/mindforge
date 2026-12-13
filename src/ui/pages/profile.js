@@ -1,278 +1,205 @@
 /**
- * MindForge - Profile & Dashboard Page
+ * Mentis: progresso (cargas, semana, láureas) e perfil (nome, som, dados)
  */
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
 import * as Dashboard from '../dashboard.js';
 import * as Audio from '../../core/audio.js';
 import { escapeHTML, showConfirmModal, showTextInputModal } from '../modals.js';
-import { DISCLAIMER, getAllExercises, formatDuration } from '../categories.js';
+import { CATEGORIES, DISCLAIMER, getAllExercises, formatDuration } from '../categories.js';
+import { Exercises } from '../../exercises/index.js';
+import { DEFAULT_LEVEL, MAX_LEVEL } from '../../training/load.js';
+import { toRoman } from '../roman.js';
 
-export async function renderDashboard(container) {
-    // Redirect to profile which includes dashboard
-    await renderProfile(container);
-}
-
-export async function renderProfile(container) {
-    const profile = await Storage.getProfile() || { name: 'Jogador', xp: 0, created: new Date().toISOString() };
-    const levelInfo = Levels.getLevelForXP(profile.xp);
-    const progress = Levels.getProgress(profile.xp);
-    const nextLevel = Levels.getNextLevel(profile.xp);
-    const stats = await Dashboard.getStats();
-    const streak = await Storage.getStreak();
-    const streakCalendar = await Dashboard.renderStreakCalendar();
-    const settings = await Storage.getSettings();
-    const allScores = await Storage.getAllScores();
-    const exerciseMeta = Object.fromEntries(getAllExercises().map(e => [e.id, e]));
-    const history = Object.entries(allScores)
-        .filter(([id, scores]) => exerciseMeta[id] && scores.length > 0)
-        .map(([id, scores]) => ({
-            id,
-            name: exerciseMeta[id].name,
-            icon: exerciseMeta[id].icon,
-            count: scores.length,
-            best: Math.max(...scores.map(s => Number(s.score) || 0)),
-            last10: scores.slice(-10).map(s => Math.max(0, Math.min(100, Number(s.score) || 0)))
-        }))
-        .sort((a, b) => b.count - a.count);
-
-    // Fetch stats for achievements
-    const genStats = await Storage.getGeneralStats();
-    const categoryStats = await Storage.getCategoryStats();
-
-    // Fetch all sessions to calculate cognitive growth and daily XP
-    const allSessions = [];
-    Object.values(allScores).forEach(list => allSessions.push(...list));
-    allSessions.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    // Calculate Cognitive Growth (first 5 vs last 5)
-    let improvementRate = 0;
-    if (allSessions.length >= 5) {
-        const first5 = allSessions.slice(0, 5);
-        const last5 = allSessions.slice(-5);
-        const firstAvg = first5.reduce((sum, s) => sum + (s.score || 0), 0) / first5.length;
-        const lastAvg = last5.reduce((sum, s) => sum + (s.score || 0), 0) / last5.length;
-        improvementRate = firstAvg > 0 ? Math.round(((lastAvg - firstAvg) / firstAvg) * 100) : 0;
-    }
-
-    // Calculate daily XP for the last 7 days
-    const last7Days = [];
+function weekXP(allSessions, dailyData) {
+    const days = [];
     const today = new Date();
     for (let i = 6; i >= 0; i--) {
         const d = new Date(today);
         d.setDate(d.getDate() - i);
-        const dateStr = Storage.getDateString(d);
-        const dayLabel = d.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3).toUpperCase();
-        last7Days.push({ dateStr, dayLabel, xp: 0 });
+        days.push({
+            dateStr: Storage.getDateString(d),
+            label: d.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0, 3).toUpperCase(),
+            xp: 0
+        });
     }
-
-    // Accumulate XP from sessions
+    const byDate = Object.fromEntries(days.map(day => [day.dateStr, day]));
     allSessions.forEach(session => {
-        const sessionDate = session.date.split('T')[0];
-        const dayObj = last7Days.find(day => day.dateStr === sessionDate);
-        if (dayObj) {
-            const xp = Levels.calculateXP(session.score, session.difficulty || 1, false);
-            dayObj.xp += xp;
-        }
+        const day = byDate[Storage.getDateString(new Date(session.date))];
+        if (day) day.xp += Levels.calculateXP(session.score, session.difficulty || 1, false);
     });
+    Object.entries(dailyData).forEach(([dateStr, daily]) => {
+        if (byDate[dateStr] && daily.completed) byDate[dateStr].xp += 50;
+    });
+    const max = Math.max(50, ...days.map(day => day.xp));
+    days.forEach(day => { day.percent = Math.round((day.xp / max) * 100); });
+    return days;
+}
 
-    // Accumulate XP from daily completed challenges
+export async function renderDashboard(container) {
+    const profile = await Storage.getProfile() || { name: '', xp: 0 };
+    const levelInfo = Levels.getLevelForXP(profile.xp);
+    const progress = Levels.getProgress(profile.xp);
+    const nextLevel = Levels.getNextLevel(profile.xp);
+    const stats = await Dashboard.getStats();
+    const streakCalendar = await Dashboard.renderStreakCalendar();
+    const allScores = await Storage.getAllScores();
+    const loads = await Storage.getLoads();
+    const genStats = await Storage.getGeneralStats();
+    const categoryStats = await Storage.getCategoryStats();
+    const streak = await Storage.getStreak();
     const dailyData = await Storage.getAllDailyData();
-    for (const [dateStr, daily] of Object.entries(dailyData)) {
-        const dayObj = last7Days.find(day => day.dateStr === dateStr);
-        if (dayObj) {
-            if (daily.completed) {
-                dayObj.xp += 50; // Daily challenge completed bonus
-            }
-        }
-    }
 
-    // Calculate height percentages for the weekly chart
-    const maxXP = Math.max(...last7Days.map(d => d.xp), 50);
-    last7Days.forEach(day => {
-        day.percent = Math.round((day.xp / maxXP) * 80); // Max 80px height
-    });
+    const allSessions = Object.values(allScores).flat().filter(s => s && s.date);
+    const week = weekXP(allSessions, dailyData);
 
-    // Check achievements
+    const areas = Object.entries(CATEGORIES)
+        .filter(([key]) => (Exercises[key] || []).length > 0)
+        .map(([key, cat]) => {
+            const list = Exercises[key];
+            const levels = list.map(ex => loads[ex.id]?.level ?? DEFAULT_LEVEL);
+            const recent = list.flatMap(ex => (allScores[ex.id] || []).slice(-5)).map(s => Number(s.score) || 0);
+            return {
+                key, name: cat.name, word: cat.word,
+                load: Math.round(levels.reduce((a, b) => a + b, 0) / levels.length),
+                sessions: list.reduce((n, ex) => n + (allScores[ex.id] || []).length, 0),
+                recent: recent.length ? Math.round(recent.reduce((a, b) => a + b, 0) / recent.length) : null
+            };
+        });
+
+    const exerciseMeta = Object.fromEntries(getAllExercises().map(e => [e.id, e]));
+    const history = Object.entries(allScores)
+        .filter(([id, scores]) => exerciseMeta[id] && scores.length > 0)
+        .map(([id, scores]) => ({
+            name: exerciseMeta[id].name,
+            count: scores.length,
+            load: loads[id]?.level ?? DEFAULT_LEVEL,
+            last10: scores.slice(-10).map(s => Math.max(0, Math.min(100, Number(s.score) || 0)))
+        }))
+        .sort((a, b) => b.count - a.count);
+
     const hasBestScore = (cat, val) => categoryStats[cat] && categoryStats[cat].bestScore >= val;
-    const achievements = [
-        {
-            name: "Pioneiro",
-            desc: "Completou sua primeira sessão de treinamento mental no Mentis.",
-            icon: "ph-flag-banner",
-            unlocked: genStats.totalExercises >= 1
-        },
-        {
-            name: "Hábito de Aço",
-            desc: "Atingiu um recorde de sequência de treino de 7 dias ou mais.",
-            icon: "ph-shield-check",
-            unlocked: streak.best >= 7
-        },
-        {
-            name: "Super Cérebro",
-            desc: "Pontuação de 90+ em qualquer exercício de Memória ou Lógica.",
-            icon: "ph-brain",
-            unlocked: hasBestScore('memory', 90) || hasBestScore('logic', 90) || hasBestScore('patterns', 90)
-        },
-        {
-            name: "Foco Implacável",
-            desc: "Pontuação de 90+ em qualquer exercício de Foco ou Atenção.",
-            icon: "ph-target",
-            unlocked: hasBestScore('attention', 90)
-        },
-        {
-            name: "Monge Digital",
-            desc: "Completou 5 ou mais sessões de respiração guiada.",
-            icon: "ph-flower-lotus",
-            unlocked: (categoryStats.mindfulness && categoryStats.mindfulness.count >= 5)
-        },
-        {
-            name: "Atleta Mental",
-            desc: "Completou 5 ou mais treinos físicos/HIIT.",
-            icon: "ph-barbell",
-            unlocked: (categoryStats.physical && categoryStats.physical.count >= 5)
-        }
+    const laurels = [
+        { name: 'Primeiro passo', desc: 'Fez a primeira série.', unlocked: genStats.totalExercises >= 1 },
+        { name: 'Sete dias', desc: 'Treinou sete dias seguidos.', unlocked: streak.best >= 7 },
+        { name: 'Memória de ferro', desc: 'Fez 90 ou mais em memória, lógica ou padrões.', unlocked: hasBestScore('memory', 90) || hasBestScore('logic', 90) || hasBestScore('patterns', 90) },
+        { name: 'Olhar atento', desc: 'Fez 90 ou mais em atenção.', unlocked: hasBestScore('attention', 90) },
+        { name: 'Fôlego', desc: 'Fez cinco sessões de respiração.', unlocked: categoryStats.mindfulness?.count >= 5 },
+        { name: 'Corpo em dia', desc: 'Fez cinco treinos intervalados.', unlocked: categoryStats.physical?.count >= 5 }
     ];
+    const won = laurels.filter(l => l.unlocked).length;
 
     container.innerHTML = `
-        <div class="profile-header" style="animation: fadeInUp 0.4s ease;">
-            <div class="profile-avatar">${levelInfo.icon}</div>
-            <div class="profile-name">${escapeHTML(profile.name)}</div>
-            <div class="profile-level">${levelInfo.icon} ${levelInfo.name} — Nível ${levelInfo.level}</div>
-        </div>
-
-        <div class="level-card" style="animation: fadeInUp 0.5s ease;">
-            <div class="level-header">
-                <div class="level-info">
-                    <span class="level-icon">${levelInfo.icon}</span>
-                    <span class="level-name">Nível ${levelInfo.level}</span>
-                </div>
-                <span class="level-xp">${profile.xp} XP</span>
-            </div>
-            <div class="progress-bar" style="height: 10px;">
-                <div class="progress-fill" style="width: ${progress.percent}%;"></div>
-            </div>
+        <header class="agora-head">
+            <div class="eyebrow">Progresso · ${profile.xp} XP</div>
+            <h1 class="agora-h1">${levelInfo.name}</h1>
             ${nextLevel ? `
-                <div style="display: flex; justify-content: space-between; margin-top: 8px;">
-                    <span style="font-size: var(--fs-xs); color: var(--text-muted);">${progress.currentXP}/${progress.neededXP} XP</span>
-                    <span style="font-size: var(--fs-xs); color: var(--text-muted);">Próximo: ${nextLevel.icon} ${nextLevel.name}</span>
+                <div class="agora-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}" aria-label="Até ${nextLevel.name}">
+                    <span style="width: ${progress.percent}%"></span>
                 </div>
-            ` : '<p style="text-align: center; color: var(--amber-400); margin-top: 8px;"><i class="ph ph-trophy"></i> Nível Máximo!</p>'}
-        </div>
+                <p class="agora-meter-note">Faltam ${Math.max(0, progress.neededXP - progress.currentXP)} XP para ${nextLevel.name}.</p>
+            ` : '<p class="agora-lead">Você chegou ao topo da escada.</p>'}
+        </header>
 
-        <div class="stat-row" style="animation: fadeInUp 0.55s ease;">
-            <div class="stat-card">
-                <div class="stat-value" style="color: var(--violet-400);">${stats.totalExercises}</div>
-                <div class="stat-label">Exercícios</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" style="color: var(--cyan-400);">${stats.accuracy}%</div>
-                <div class="stat-label">Precisão</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" style="color: var(--amber-400);"><i class="ph ph-fire"></i> ${stats.currentStreak}</div>
-                <div class="stat-label">Sequência</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" style="color: var(--green-400);">${formatDuration(stats.totalTime)}</div>
-                <div class="stat-label">Tempo total</div>
-            </div>
-        </div>
+        <dl class="agora-figures">
+            <div><dt>Séries feitas</dt><dd>${stats.totalExercises}</dd></div>
+            <div><dt>Dias seguidos</dt><dd>${stats.currentStreak}</dd></div>
+            <div><dt>Acertos</dt><dd>${stats.accuracy}<small>%</small></dd></div>
+            <div><dt>Tempo de treino</dt><dd>${formatDuration(stats.totalTime)}</dd></div>
+        </dl>
 
-        <h3 class="section-title" style="animation: fadeInUp 0.6s ease;">Habilidades</h3>
-        <div class="glass-card" style="margin-bottom: var(--sp-xl); animation: fadeInUp 0.65s ease;">
-            <div class="radar-container">
-                <canvas id="radar-chart" class="radar-canvas"></canvas>
-            </div>
-        </div>
-
-        <h3 class="section-title" style="animation: fadeInUp 0.7s ease;">Evolução Semanal</h3>
-        <div class="glass-card" style="margin-bottom: var(--sp-xl); animation: fadeInUp 0.72s ease;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: var(--sp-md);">
-                <span style="font-size: var(--fs-xs); color: var(--text-muted);">XP diário nos últimos 7 dias</span>
-                <span style="font-size: var(--fs-xs); color: ${improvementRate > 0 ? 'var(--green-400)' : 'var(--text-muted)'}; font-weight: 600;">
-                    ${improvementRate > 0 ? `<i class="ph ph-trend-up"></i> +${improvementRate}% de evolução` : 'Desempenho estável'}
-                </span>
-            </div>
-            <div class="xp-chart" style="display: flex; justify-content: space-between; align-items: flex-end; height: 100px; padding: 0 var(--sp-sm) var(--sp-xs);">
-                ${last7Days.map(day => `
-                    <div style="display: flex; flex-direction: column; align-items: center; flex: 1;">
-                        <span style="font-size: 9px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600;">${day.xp}</span>
-                        <div class="xp-bar" style="width: 16px; height: ${day.percent}px; background: linear-gradient(to top, var(--violet-600), var(--cyan-400)); border-radius: 4px; transition: height 0.5s ease;" title="${day.xp} XP"></div>
-                        <span style="font-size: 10px; color: var(--text-secondary); margin-top: 8px; font-weight: 500;">${day.dayLabel}</span>
+        <div class="grega" aria-hidden="true"></div>
+        <h2 class="agora-section">Carga por área</h2>
+        <p class="agora-lead">A carga vai de I a ${toRoman(MAX_LEVEL)}. Ela mostra até onde cada área já aguenta.</p>
+        <ol class="agora-loads">
+            ${areas.map(a => `
+                <li>
+                    <div class="agora-loads-top">
+                        <span class="name">${a.name} <i class="word">${a.word}</i></span>
+                        <span class="value">${toRoman(a.load)}</span>
                     </div>
-                `).join('')}
-            </div>
-        </div>
+                    <div class="agora-meter thin"><span style="width: ${Math.round((a.load / MAX_LEVEL) * 100)}%"></span></div>
+                    <div class="agora-loads-meta">${a.sessions} ${a.sessions === 1 ? 'série' : 'séries'}${a.recent !== null ? ` · média recente ${a.recent}` : ''}</div>
+                </li>
+            `).join('')}
+        </ol>
 
-        <h3 class="section-title" style="animation: fadeInUp 0.74s ease;">Calendário de Atividade</h3>
-        <div class="glass-card" style="margin-bottom: var(--sp-xl); animation: fadeInUp 0.76s ease;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: var(--sp-sm);">
-                <span style="font-size: var(--fs-xs); color: var(--text-muted);">Últimos 28 dias</span>
-                <span style="font-size: var(--fs-xs); color: var(--text-muted);">Recorde: ${stats.bestStreak} dias</span>
-            </div>
-            <div class="streak-calendar">${streakCalendar}</div>
-        </div>
-
-        <h3 class="section-title" style="animation: fadeInUp 0.78s ease;">Conquistas</h3>
-        <div class="achievements-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-sm); margin-bottom: var(--sp-xl); animation: fadeInUp 0.8s ease;">
-            ${achievements.map(a => `
-                <div class="badge-card ${a.unlocked ? 'unlocked' : 'locked'}" style="
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    text-align: center;
-                    padding: var(--sp-md) var(--sp-xs);
-                    background: ${a.unlocked ? 'rgba(139, 92, 246, 0.08)' : 'rgba(255, 255, 255, 0.02)'};
-                    border: 1px solid ${a.unlocked ? 'rgba(139, 92, 246, 0.25)' : 'rgba(255, 255, 255, 0.05)'};
-                    border-radius: var(--br-md);
-                    opacity: ${a.unlocked ? 1 : 0.45};
-                    transition: all 0.3s ease;
-                " title="${a.desc}">
-                    <div style="font-size: 1.8rem; color: ${a.unlocked ? 'var(--amber-400)' : 'var(--text-muted)'}; margin-bottom: 4px;">
-                        <i class="ph-fill ${a.icon}"></i>
-                    </div>
-                    <div style="font-size: 10px; font-weight: 700; color: ${a.unlocked ? 'var(--text-primary)' : 'var(--text-muted)'}; line-height: 1.2;">
-                        ${a.name}
-                    </div>
+        <h2 class="agora-section">Esta semana</h2>
+        <div class="agora-columns" role="img" aria-label="XP por dia nos últimos sete dias: ${week.map(d => `${d.label} ${d.xp}`).join(', ')}">
+            ${week.map(day => `
+                <div class="col">
+                    <span class="xp">${day.xp || ''}</span>
+                    <span class="bar" style="height: ${Math.max(day.xp ? 6 : 2, day.percent)}%"></span>
+                    <span class="day">${day.label}</span>
                 </div>
             `).join('')}
         </div>
 
+        <h2 class="agora-section">Últimos 28 dias</h2>
+        <p class="agora-meter-note">Cada quadrado cheio é um treino do dia completo. Recorde: ${stats.bestStreak} ${stats.bestStreak === 1 ? 'dia' : 'dias'} seguidos.</p>
+        <div class="streak-calendar">${streakCalendar}</div>
+
+        <h2 class="agora-section">Láureas <span class="agora-count">${won} de ${laurels.length}</span></h2>
+        <ul class="agora-laurels">
+            ${laurels.map(l => `
+                <li class="${l.unlocked ? 'won' : ''}">
+                    <span class="mark" aria-hidden="true">${l.unlocked ? '✦' : '·'}</span>
+                    <span class="name">${l.name}</span>
+                    <span class="desc">${l.desc}</span>
+                    <span class="sr-only">${l.unlocked ? 'Conquistada' : 'Ainda não'}</span>
+                </li>
+            `).join('')}
+        </ul>
+
         ${history.length > 0 ? `
-            <h3 class="section-title" style="animation: fadeInUp 0.82s ease;">Histórico por Exercício</h3>
-            <div class="glass-card" style="margin-bottom: var(--sp-xl); animation: fadeInUp 0.84s ease;">
-                <div style="display:flex; flex-direction:column; gap: var(--sp-md);">
-                    ${history.map(h => `
-                        <div style="display:flex; align-items:center; gap: var(--sp-md);">
-                            <span style="font-size:1.3rem; flex-shrink:0;">${h.icon}</span>
-                            <div style="flex:1; min-width:0;">
-                                <div style="font-size:var(--fs-sm); font-weight:600;">${h.name}</div>
-                                <div style="font-size:var(--fs-xs); color:var(--text-muted);">${h.count} sessõe${h.count !== 1 ? 's' : ''} • Melhor: ${h.best}</div>
-                            </div>
-                            <div style="display:flex; align-items:flex-end; gap:2px; height:28px; flex-shrink:0;">
-                                ${h.last10.map(s => `<div style="width:5px; height:${Math.max(8, s)}%; background:${s >= 70 ? 'var(--green-400)' : s >= 40 ? 'var(--amber-400)' : 'var(--red-400)'}; border-radius:1px;"></div>`).join('')}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
+            <h2 class="agora-section">Por exercício</h2>
+            <ol class="agora-history">
+                ${history.map(h => `
+                    <li>
+                        <span class="name">${h.name}</span>
+                        <span class="meta">CARGA ${toRoman(h.load)} · ${h.count}×</span>
+                        <span class="spark" aria-hidden="true">${h.last10.map(s => `<i style="height:${Math.max(8, s)}%"></i>`).join('')}</span>
+                    </li>
+                `).join('')}
+            </ol>
         ` : ''}
 
-        <div style="animation: fadeInUp 0.86s ease;">
-            <button class="btn btn-secondary btn-block" id="sound-btn" style="margin-bottom: var(--sp-sm);">
-                ${settings.sound === false ? '<i class="ph ph-speaker-slash"></i> Som: Desligado' : '<i class="ph ph-speaker-high"></i> Som: Ligado'}
+        <p class="disclaimer-text">${DISCLAIMER}</p>
+    `;
+}
+
+export async function renderProfile(container) {
+    const profile = await Storage.getProfile() || { name: '', xp: 0, created: new Date().toISOString() };
+    const settings = await Storage.getSettings();
+    const since = profile.created ? new Date(profile.created).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : '';
+
+    container.innerHTML = `
+        <header class="agora-head">
+            <div class="eyebrow">Perfil${since ? ` · desde ${since}` : ''}</div>
+            <h1 class="agora-h1">${escapeHTML(profile.name || 'Sem nome')}</h1>
+        </header>
+        <div class="grega" aria-hidden="true"></div>
+
+        <h2 class="agora-section">Preferências</h2>
+        <div class="agora-settings">
+            <button class="agora-setting" id="sound-btn" aria-pressed="${settings.sound !== false}">
+                <span>Som dos exercícios</span><span class="state">${settings.sound === false ? 'Desligado' : 'Ligado'}</span>
             </button>
-            <button class="btn btn-secondary btn-block" id="rename-btn" style="margin-bottom: var(--sp-sm);"><i class="ph ph-pencil-simple"></i> Alterar Nome</button>
-            <button class="btn btn-ghost btn-block" id="export-btn" style="margin-bottom: var(--sp-sm);"><i class="ph ph-package"></i> Exportar Dados</button>
-            <button class="btn btn-ghost btn-block" id="import-btn" style="margin-bottom: var(--sp-sm);"><i class="ph ph-upload-simple"></i> Importar Dados</button>
-            <button class="btn btn-danger btn-block" id="reset-btn"><i class="ph ph-trash"></i> Resetar Tudo</button>
+            <button class="agora-setting" id="rename-btn">
+                <span>Mudar o nome</span><span class="state">→</span>
+            </button>
         </div>
 
-        <div class="disclaimer-text">${DISCLAIMER}</div>
-    `;
+        <h2 class="agora-section">Seus dados</h2>
+        <p class="agora-lead">Tudo fica neste aparelho. Nada é enviado para servidor nenhum. Faça uma cópia de vez em quando para não perder o progresso.</p>
+        <div class="agora-settings">
+            <button class="agora-setting" id="export-btn"><span>Baixar uma cópia</span><span class="state">.json</span></button>
+            <button class="agora-setting" id="import-btn"><span>Restaurar de uma cópia</span><span class="state">→</span></button>
+            <button class="agora-setting danger" id="reset-btn"><span>Apagar tudo</span><span class="state">→</span></button>
+        </div>
 
-    setTimeout(() => Dashboard.drawRadarChart('radar-chart'), 100);
+        <p class="disclaimer-text">${DISCLAIMER}</p>
+    `;
 
     container.querySelector('#sound-btn').addEventListener('click', async () => {
         const current = await Storage.getSettings();
@@ -301,7 +228,7 @@ export async function renderProfile(container) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `mindforge_backup_${Storage.getToday()}.json`;
+        a.download = `mentis-backup-${Storage.getToday()}.json`;
         a.click();
         URL.revokeObjectURL(url);
     });

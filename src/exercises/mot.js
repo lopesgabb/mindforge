@@ -7,7 +7,7 @@ import * as utils from '../core/utils.js';
 export const mot = {
     id: 'mot-tracking',
     name: 'Rastreamento Visual (MOT)',
-    description: 'Memorize as bolas destacadas, depois rastreie-as enquanto se movem. Treina atenção dividida e rastreamento visual.',
+    description: 'Marque as bolas destacadas e siga-as com o olhar enquanto todas se misturam.',
     category: 'advanced',
     icon: '<i class="ph ph-eyes"></i>',
     init(container, difficulty, onComplete) {

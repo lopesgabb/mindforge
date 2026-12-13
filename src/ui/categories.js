@@ -4,13 +4,13 @@
 import { Exercises } from '../exercises/index.js';
 
 export const CATEGORIES = {
-    memory: { name: 'Memória', icon: '<i class="ph ph-brain"></i>', color: '#8b5cf6', desc: 'Treine sua capacidade de memorização' },
-    logic: { name: 'Lógica', icon: '<i class="ph ph-puzzle-piece"></i>', color: '#3b82f6', desc: 'Desenvolva o raciocínio lógico' },
-    speed: { name: 'Velocidade', icon: '<i class="ph ph-lightning"></i>', color: '#f59e0b', desc: 'Aumente sua velocidade mental' },
-    attention: { name: 'Atenção', icon: '<i class="ph ph-target"></i>', color: '#ef4444', desc: 'Melhore foco e concentração' },
-    patterns: { name: 'Padrões', icon: '<i class="ph ph-magnifying-glass"></i>', color: '#06b6d4', desc: 'Reconheça padrões visuais' },
-    advanced: { name: 'Avançado', icon: '<i class="ph ph-dna"></i>', color: '#8b5cf6', desc: 'Exercícios com base científica comprovada' },
-    musical: { name: 'Musical', icon: '<i class="ph ph-music-note"></i>', color: '#f59e0b', desc: 'Treino rítmico e auditivo — ativa todo o córtex' }
+    memory: { name: 'Memória', word: 'mnéme', icon: '<i class="ph ph-brain"></i>', color: '#8b5cf6', desc: 'Guardar, segurar e devolver o que você viu.' },
+    logic: { name: 'Lógica', word: 'lógos', icon: '<i class="ph ph-puzzle-piece"></i>', color: '#3b82f6', desc: 'Achar a regra escondida e seguir o fio do raciocínio.' },
+    speed: { name: 'Velocidade', word: 'táchos', icon: '<i class="ph ph-lightning"></i>', color: '#f59e0b', desc: 'Pensar rápido sem perder a precisão.' },
+    attention: { name: 'Atenção', word: 'prosoché', icon: '<i class="ph ph-target"></i>', color: '#ef4444', desc: 'Manter o foco e ignorar o que distrai.' },
+    patterns: { name: 'Padrões', word: 'schéma', icon: '<i class="ph ph-magnifying-glass"></i>', color: '#06b6d4', desc: 'Ver a forma por trás do que muda.' },
+    advanced: { name: 'Avançado', word: 'áskesis', icon: '<i class="ph ph-dna"></i>', color: '#8b5cf6', desc: 'Tarefas exigentes, tiradas de pesquisas sobre cognição.' },
+    musical: { name: 'Ritmo e som', word: 'rhythmós', icon: '<i class="ph ph-music-note"></i>', color: '#f59e0b', desc: 'Memória auditiva e tempo: ouvir, guardar e repetir.' }
 };
 
 export const DISCLAIMER = 'O Mentis é um app de treino mental. Os exercícios se inspiram em tarefas usadas em pesquisas sobre cognição, mas não tratam nem previnem doenças e não substituem acompanhamento médico.';

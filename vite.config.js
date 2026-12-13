@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'Mentis: o ginásio da mente',
         short_name: 'Mentis: o ginásio da mente',
         description: 'Treinos diários de memória, atenção e raciocínio que ficam mais difíceis conforme você evolui.',
-        theme_color: '#EEEBE5',
-        background_color: '#EEEBE5',
+        theme_color: '#E7E6E2',
+        background_color: '#E7E6E2',
         display: 'standalone',
         icons: [
           {

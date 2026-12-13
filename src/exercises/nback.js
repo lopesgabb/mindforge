@@ -13,7 +13,7 @@ import { nbackParams } from '../training/params.js';
 export const nback = {
     id: 'dual-nback',
     name: 'Dual N-Back',
-    description: 'Monitore posição e som simultaneamente. Indique quando coincidem com N rodadas atrás. O exercício mais estudado para memória de trabalho.',
+    description: 'Acompanhe posição e letra ao mesmo tempo e avise quando uma delas repete a de N rodadas atrás. Um dos treinos mais estudados em pesquisas sobre memória de trabalho.',
     category: 'advanced',
     icon: '<i class="ph ph-dna"></i>',
     init(container, difficulty, onComplete, opts = {}) {

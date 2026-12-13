@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getLevelForXP, getNextLevel, getProgress, calculateXP, getAllLevels } from './levels.js';
 
 describe('getLevelForXP', () => {
-    it('returns Novato at 0 XP', () => {
+    it('returns Ouvinte at 0 XP', () => {
         expect(getLevelForXP(0).level).toBe(0);
     });
     it('returns the exact level at each threshold boundary', () => {
@@ -10,7 +10,7 @@ describe('getLevelForXP', () => {
         expect(getLevelForXP(99).level).toBe(0);
         expect(getLevelForXP(7500).level).toBe(10);
     });
-    it('caps at Lenda above the max threshold', () => {
+    it('caps at Escolarca above the max threshold', () => {
         expect(getLevelForXP(999999).level).toBe(10);
     });
 });

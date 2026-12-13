@@ -10,7 +10,7 @@ export const patterns = [
     {
         id: 'odd-one-out',
         name: 'Intruso',
-        description: 'Encontre o item que NÃO pertence ao grupo!',
+        description: 'Um item não pertence ao grupo. Descubra qual e por quê.',
         category: 'patterns',
         icon: '🔎',
         init(container, difficulty, onComplete) {
@@ -91,7 +91,7 @@ export const patterns = [
     {
         id: 'visual-sequence',
         name: 'Sequência Visual',
-        description: 'Identifique o próximo item na sequência visual!',
+        description: 'Observe como a sequência muda e escolha o próximo item.',
         category: 'patterns',
         icon: '🔄',
         init(container, difficulty, onComplete) {
@@ -190,7 +190,7 @@ export const patterns = [
     {
         id: 'color-pattern',
         name: 'Padrão de Cores',
-        description: 'Memorize o padrão de cores e reproduza-o de memória!',
+        description: 'Guarde o desenho de cores na grade e refaça-o de memória.',
         category: 'patterns',
         icon: '🎨',
         init(container, difficulty, onComplete) {
