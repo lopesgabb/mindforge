@@ -160,7 +160,7 @@ export async function renderDailyCompleted(container, state) {
                     <li class="agora-row">
                         <span class="num">${toRoman(i + 1)}</span>
                         <span class="name">${escapeName(r.exerciseId)}</span>
-                        <span class="meta">${r.score}</span>
+                        <span class="meta">${Math.round(Number(r.score) || 0)}</span>
                     </li>
                 `).join('')}
             </ol>

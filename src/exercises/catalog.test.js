@@ -16,3 +16,9 @@ describe('catálogo', () => {
         }
     });
 });
+
+describe('ids do catálogo', () => {
+    it('só letras minúsculas, números e hífen (o backup recusa o resto)', () => {
+        for (const e of Object.values(CATALOG).flat()) expect(e.id).toMatch(/^[a-z0-9-]{1,64}$/);
+    });
+});

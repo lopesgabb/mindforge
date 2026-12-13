@@ -248,6 +248,7 @@ export async function renderProfile(container) {
             const file = fileInput.files[0];
             if (!file) return;
             try {
+                if (file.size > 5 * 1024 * 1024) throw new Error('Arquivo grande demais para um backup.');
                 const text = await file.text();
                 const data = JSON.parse(text);
                 await Storage.importData(data);

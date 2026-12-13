@@ -64,10 +64,11 @@ function sanitizeKeyval(key, value) {
                     ? value.lastPlayedDate : null
             };
         case 'settings':
+            // Só campos conhecidos: um backup não pode plantar chaves que alguma tela venha a exibir.
             return {
-                ...value,
                 difficulty: [1, 2, 3].includes(Number(value.difficulty)) ? Number(value.difficulty) : 1,
-                sound: value.sound !== false
+                sound: value.sound !== false,
+                ...(typeof value.assessedAt === 'string' && DATE_RE.test(value.assessedAt) ? { assessedAt: value.assessedAt } : {})
             };
         case 'sleepLog': {
             const clean = {};
@@ -103,6 +104,32 @@ function sanitizeKeyval(key, value) {
         default:
             return null;
     }
+}
+
+const ID_RE = /^[a-z0-9-]{1,64}$/;
+const isoOrNull = (v) => (typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v)) ? v : null);
+
+/** Limpa um dia do treino diário vindo de backup. */
+function sanitizeDaily(item) {
+    if (!isPlainObject(item) || typeof item.dateStr !== 'string' || !DATE_RE.test(item.dateStr)) return null;
+    const results = (Array.isArray(item.results) ? item.results : [])
+        .filter(r => isPlainObject(r) && typeof r.exerciseId === 'string' && ID_RE.test(r.exerciseId))
+        .slice(0, 12)
+        .map(r => ({
+            exerciseId: r.exerciseId,
+            score: Math.round(toNumber(r.score, 0, 100, 0)),
+            time: toNumber(r.time, 0, 86_400, 0)
+        }));
+    const completedAt = isoOrNull(item.completedAt);
+    return {
+        dateStr: item.dateStr,
+        started: item.started === true || results.length > 0,
+        completed: item.completed === true,
+        currentIndex: Math.round(toNumber(item.currentIndex, 0, 12, results.length)),
+        results,
+        totalScore: results.reduce((s, r) => s + r.score, 0),
+        ...(completedAt ? { completedAt } : {})
+    };
 }
 
 export async function initStorage() {
@@ -446,6 +473,7 @@ export async function importData(data) {
             .filter(item =>
                 isPlainObject(item) &&
                 typeof item.exerciseId === 'string' &&
+                ID_RE.test(item.exerciseId) &&
                 Number.isFinite(Number(item.score))
             )
             .map(item => ({
@@ -455,17 +483,13 @@ export async function importData(data) {
                 difficulty: [1, 2, 3].includes(Number(item.difficulty)) ? Number(item.difficulty) : 1,
                 ...(Number.isInteger(item.level) && item.level >= Load.MIN_LEVEL && item.level <= Load.MAX_LEVEL ? { level: item.level } : {}),
                 time: toNumber(item.time, 0, 86_400, 0),
-                date: typeof item.date === 'string' ? item.date : new Date().toISOString()
+                date: isoOrNull(item.date) || new Date().toISOString()
             }));
         if (scores.length > 0) await db.scores.bulkPut(scores);
     }
 
     if (Array.isArray(data.daily)) {
-        const daily = data.daily.filter(item =>
-            isPlainObject(item) &&
-            typeof item.dateStr === 'string' &&
-            DATE_RE.test(item.dateStr)
-        );
+        const daily = data.daily.map(sanitizeDaily).filter(Boolean);
         if (daily.length > 0) await db.daily.bulkPut(daily);
     }
 }

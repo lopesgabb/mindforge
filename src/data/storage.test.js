@@ -89,6 +89,24 @@ describe('importar backup', () => {
         expect(score.difficulty).toBe(1);
     });
 
+    test('backup malicioso não leva HTML nem campos estranhos para as telas', async () => {
+        await Storage.importData({
+            keyval: [{ key: 'settings', value: { sound: false, theme: '<img src=x onerror=alert(1)>', assessedAt: '<b>' } }],
+            scores: [{ exerciseId: '<script>', score: 50 }, { exerciseId: 'stroop-test', score: 70, date: '<i>' }],
+            daily: [{ dateStr: '2026-12-10', completed: true, results: [{ exerciseId: 'stroop-test', score: '<img src=x>' }, { exerciseId: '"><x', score: 10 }], extra: '<x>' }]
+        });
+        const settings = await Storage.getSettings();
+        expect(settings.theme).toBeUndefined();
+        expect(settings.assessedAt).toBeUndefined();
+        expect(settings.sound).toBe(false);
+        expect(await Storage.getScores('<script>')).toHaveLength(0);
+        const [s] = await Storage.getScores('stroop-test');
+        expect(Number.isNaN(Date.parse(s.date))).toBe(false);
+        const day = await Storage.getDailyData('2026-12-10');
+        expect(day.extra).toBeUndefined();
+        expect(day.results).toEqual([{ exerciseId: 'stroop-test', score: 0, time: 0 }]);
+    });
+
     test('recusa backup que não é objeto', async () => {
         await expect(Storage.importData([])).rejects.toThrow();
     });
