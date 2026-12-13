@@ -191,3 +191,22 @@ export function reactionParams(level) {
         slowMs: Math.round(lerp(650, 480, l))
     };
 }
+
+/** Rotação Mental: tamanho da peça, giro máximo e tempo de referência por resposta. */
+export function rotationParams(level) {
+    const l = clampL(level);
+    return {
+        cells: 5 + Math.floor((l - 1) / 7),
+        maxAngle: Math.round(lerp(60, 180, l) / 15) * 15,
+        rotateBoth: l >= 12,
+        trials: 16,
+        expectedMs: Math.round(lerp(3200, 1900, l))
+    };
+}
+
+/** Conta e Letra (span complexo): tamanhos dos conjuntos e tempo para cada conta. */
+export function opSpanParams(level) {
+    const l = clampL(level);
+    const sets = l <= 4 ? [2, 2, 3] : l <= 9 ? [3, 3, 4] : l <= 14 ? [3, 4, 5] : [4, 5, 6];
+    return { sets, mathMs: Math.round(lerp(6000, 3500, l)), letterMs: 1000, hard: l >= 10 };
+}

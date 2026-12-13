@@ -2787,7 +2787,7 @@ kbd { font-family: var(--font-mono, monospace); font-size: 0.6875rem; padding: 1
 .color-cell { border: 1px solid var(--line); background: #FBFAF7; padding: 0; transition: background 0.12s ease; }
 button.color-cell:hover { border-color: var(--ink); }
 .color-cell.missed { outline: 2px dashed var(--red-500); outline-offset: -5px; }
-.color-cell.extra { background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(166,58,43,0.35) 5px 7px) !important; }
+.color-cell.extra { outline: 2px solid var(--red-500); outline-offset: -5px; }
 .palette-color { border-radius: var(--radius-sm); border: 1px solid var(--line); }
 .palette-color:hover { transform: none; }
 .palette-color.active { border-color: var(--paper); outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -2796,3 +2796,19 @@ button.color-cell:hover { border-color: var(--ink); }
 .math-form { display: flex; gap: var(--sp-sm); justify-content: center; align-items: center; }
 .math-form .math-input { max-width: 160px; text-align: center; font-family: var(--font-heading); font-size: 1.75rem; font-variant-numeric: lining-nums tabular-nums; }
 .math-problem { font-variant-numeric: lining-nums; }
+.rot-pair { display: flex; justify-content: center; gap: var(--sp-md); margin: var(--sp-md) 0 var(--sp-lg); }
+.rot-card { display: flex; align-items: center; justify-content: center; width: min(150px, 40vw); aspect-ratio: 1; background: #FBFAF7; border: 1px solid var(--line); color: var(--ink); }
+.rot-card .poly { width: 88%; height: 88%; }
+.rot-buttons { max-width: 360px; margin: 0 auto; }
+.flash-right { animation: flashRight 0.35s ease; }
+@keyframes flashRight { 0%, 100% { background: transparent; } 40% { background: rgba(46, 107, 63, 0.12); } }
+.ospan-eq { font-size: clamp(1.75rem, 8vw, 2.5rem); margin: var(--sp-md) 0 var(--sp-lg); }
+.ospan-letter { font-family: var(--font-heading); font-size: 5rem; font-weight: 600; color: var(--ink); line-height: 1; margin: var(--sp-xl) 0; }
+.ospan-slots { display: flex; justify-content: center; gap: 6px; margin: var(--sp-md) 0; }
+.ospan-slot { width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid var(--ink); font-family: var(--font-heading); font-size: 1.5rem; color: var(--ink); }
+.ospan-slot.hit { color: var(--green-500); border-color: var(--green-500); }
+.ospan-slot.miss { color: var(--red-500); border-color: var(--red-500); }
+.ospan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 280px; margin: 0 auto; }
+.ospan-grid .option-btn { font-family: var(--font-heading); font-size: 1.25rem; padding: 10px 0; }
+.ospan-actions { display: flex; justify-content: center; gap: var(--sp-sm); margin-top: var(--sp-lg); }
+.agora-ready { text-align: center; }

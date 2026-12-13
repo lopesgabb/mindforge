@@ -89,3 +89,14 @@ describe('Sequência Numérica', () => {
         }
     });
 });
+
+import { randomPolyomino, isChiral } from './polyomino.js';
+describe('peças da Rotação Mental', () => {
+    it('saem com o tamanho pedido e sempre assimétricas', () => {
+        for (const n of [5, 6, 7]) for (let k = 0; k < 200; k++) {
+            const c = randomPolyomino(n);
+            expect(c).toHaveLength(n);
+            expect(isChiral(c)).toBe(true);
+        }
+    });
+});
