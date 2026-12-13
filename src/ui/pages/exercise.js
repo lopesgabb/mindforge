@@ -4,6 +4,7 @@
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
 import { CATEGORIES, findExercise, normalizeDifficulty } from '../categories.js';
+import { loadExercise } from '../../exercises/catalog.js';
 import { levelToDifficulty, describeChange } from '../../training/load.js';
 import { escapeHTML } from '../modals.js';
 import { laurelScore, scoreZone } from '../laurel.js';
@@ -38,7 +39,11 @@ export async function renderExercise(container, exerciseId, difficultyParam) {
     });
 
     const exContainer = container.querySelector('#exercise-container');
-    exercise.init(exContainer, difficulty, async (result) => {
+    exContainer.innerHTML = '<p class="exercise-hint" role="status">Preparando…</p>';
+    const impl = await loadExercise(exerciseId);
+    if (!impl || !container.isConnected) return;
+    exContainer.innerHTML = '';
+    impl.init(exContainer, difficulty, async (result) => {
         const xp = Levels.calculateXP(result.score, difficulty, false);
         await Storage.addXP(xp);
         await Storage.addScore(exerciseId, { score: result.score, difficulty, level, time: result.time });

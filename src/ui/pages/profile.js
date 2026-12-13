@@ -7,7 +7,7 @@ import * as Dashboard from '../dashboard.js';
 import * as Audio from '../../core/audio.js';
 import { escapeHTML, showConfirmModal, showTextInputModal } from '../modals.js';
 import { CATEGORIES, DISCLAIMER, getAllExercises, formatDuration } from '../categories.js';
-import { Exercises } from '../../exercises/index.js';
+import { CATALOG as Exercises } from '../../exercises/catalog.js';
 import { DEFAULT_LEVEL, MAX_LEVEL } from '../../training/load.js';
 import { toRoman } from '../roman.js';
 

@@ -1,6 +1,5 @@
 /**
- * MindForge v3 — Main Application Controller
- * Handles routing, page rendering, and module orchestration
+ * Mentis: controle do app (rotas, páginas e módulos)
  */
 // Só os ícones que o app usa (gerado por scripts/build-icons.mjs).
 import './styles/fonts.css';
@@ -13,9 +12,10 @@ import { renderHome } from './ui/pages/home.js';
 import { renderDaily } from './ui/pages/daily.js';
 import { renderTrain, renderCategoryExercises } from './ui/pages/train.js';
 import { renderExercise } from './ui/pages/exercise.js';
-import { renderHIIT } from './ui/pages/body.js';
-import { renderHabits, renderBreathing, renderSleep } from './ui/pages/mind.js';
-import { renderDashboard, renderProfile } from './ui/pages/profile.js';
+// Páginas menos visitadas: baixadas só quando abertas.
+const mindPages = () => import('./ui/pages/mind.js');
+const bodyPages = () => import('./ui/pages/body.js');
+const profilePages = () => import('./ui/pages/profile.js');
 import { normalizeDifficulty } from './ui/categories.js';
 
 let currentPage = 'home';
@@ -142,18 +142,20 @@ async function handleRoute() {
             else await renderTrain(container);
             break;
         case 'exercise':    await renderExercise(container, parts[1], parts[2] === 'auto' ? 'auto' : normalizeDifficulty(parts[2])); break;
-        case 'habits':      await renderHabits(container); break;
+        case 'habits':      await (await mindPages()).renderHabits(container); break;
         case 'body':
-            if (parts[1] === 'hiit') await renderHIIT(container);
-            else await renderHabits(container);
+            if (parts[1] === 'hiit') await (await bodyPages()).renderHIIT(container);
+            else await (await mindPages()).renderHabits(container);
             break;
-        case 'mind':
-            if (parts[1] === 'breathing') await renderBreathing(container);
-            else if (parts[1] === 'sleep') await renderSleep(container);
-            else await renderHabits(container);
+        case 'mind': {
+            const m = await mindPages();
+            if (parts[1] === 'breathing') await m.renderBreathing(container);
+            else if (parts[1] === 'sleep') await m.renderSleep(container);
+            else await m.renderHabits(container);
             break;
-        case 'dashboard':   await renderDashboard(container); break;
-        case 'profile':     await renderProfile(container); break;
+        }
+        case 'dashboard':   await (await profilePages()).renderDashboard(container); break;
+        case 'profile':     await (await profilePages()).renderProfile(container); break;
         default:            await renderHome(container);
     }
 }

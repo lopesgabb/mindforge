@@ -8,6 +8,7 @@ import { CATEGORIES } from '../categories.js';
 import { levelToDifficulty, describeChange } from '../../training/load.js';
 import { toRoman } from '../roman.js';
 import { laurelScore, scoreZone } from '../laurel.js';
+import { loadExercise } from '../../exercises/catalog.js';
 
 function progressMarks(total, currentIndex) {
     return `
@@ -84,6 +85,7 @@ export async function launchDailyExercise(container, state, exercises, difficult
     if (head) head.hidden = true;
 
     const adaptive = exercise.id !== 'daily-riddle';
+    if (adaptive) loadExercise(exercise.id); // adianta o download
     const level = adaptive ? await Storage.getLoadLevel(exercise.id) : null;
 
     exContainer.innerHTML = `
@@ -103,7 +105,9 @@ export async function launchDailyExercise(container, state, exercises, difficult
         // Carga adaptativa: o enigma não tem nível; os exercícios usam o nível guardado de cada um.
         const exDifficulty = adaptive ? levelToDifficulty(level) : difficulty;
 
-        exercise.init(playArea, exDifficulty, async (result) => {
+        const impl = exercise.init ? exercise : await loadExercise(exercise.id);
+        if (!impl) return;
+        impl.init(playArea, exDifficulty, async (result) => {
             state.results.push({ exerciseId: exercise.id, ...result });
             const xp = Levels.calculateXP(result.score, exDifficulty, true);
             await Storage.addXP(xp);

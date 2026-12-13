@@ -2,7 +2,7 @@
  * Mentis: treino livre (áreas, exercícios e escolha de carga)
  */
 import * as Storage from '../../data/storage.js';
-import { Exercises } from '../../exercises/index.js';
+import { CATALOG as Exercises, loadExercise } from '../../exercises/catalog.js';
 import { CATEGORIES, findExercise, normalizeDifficulty } from '../categories.js';
 import { toRoman } from '../roman.js';
 import { DEFAULT_LEVEL } from '../../training/load.js';
@@ -77,6 +77,7 @@ export async function renderCategoryExercises(container, category) {
 export async function showDifficultyPicker(exerciseId) {
     const exercise = findExercise(exerciseId);
     if (!exercise) return;
+    loadExercise(exerciseId); // adianta o download enquanto a pessoa escolhe
     const cat = CATEGORIES[exercise.category] || { name: exercise.category };
     const level = await Storage.getLoadLevel(exerciseId);
 

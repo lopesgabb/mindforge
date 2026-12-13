@@ -5,7 +5,7 @@
 import * as Storage from '../../data/storage.js';
 import * as Levels from '../../core/levels.js';
 import * as Daily from '../../core/daily.js';
-import { Exercises } from '../../exercises/index.js';
+import { CATALOG as Exercises } from '../../exercises/catalog.js';
 import { DEFAULT_LEVEL } from '../../training/load.js';
 import { escapeHTML } from '../modals.js';
 import { DISCLAIMER } from '../categories.js';

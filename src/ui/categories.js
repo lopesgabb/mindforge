@@ -1,7 +1,7 @@
 /**
  * MindForge - Category Metadata & Settings Helpers
  */
-import { Exercises } from '../exercises/index.js';
+import { allCatalog, catalogEntry } from '../exercises/catalog.js';
 
 export const CATEGORIES = {
     memory: { name: 'Memória', word: 'mnéme', icon: '<i class="ph ph-brain"></i>', color: '#8b5cf6', desc: 'Guardar, segurar e devolver o que você viu.' },
@@ -21,15 +21,11 @@ export function normalizeDifficulty(value) {
 }
 
 export function getAllExercises() {
-    const exercises = [];
-    Object.keys(Exercises).forEach(cat => {
-        exercises.push(...Exercises[cat]);
-    });
-    return exercises;
+    return allCatalog();
 }
 
 export function findExercise(id) {
-    return getAllExercises().find(e => e.id === id);
+    return catalogEntry(id);
 }
 
 export function formatDuration(seconds) {

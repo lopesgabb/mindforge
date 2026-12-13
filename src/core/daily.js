@@ -2,7 +2,7 @@
  * Mentis: treino do dia
  */
 import * as Storage from '../data/storage.js';
-import { Exercises } from '../exercises/index.js';
+import { CATALOG as Exercises } from '../exercises/catalog.js';
 
 import { getTodayRiddle, normalizeText } from './riddles.js';
 import { escapeHTML } from './utils.js';

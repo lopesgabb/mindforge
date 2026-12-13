@@ -1,20 +1,10 @@
-import Dexie from 'dexie';
 import * as Levels from '../core/levels.js';
 import * as Load from '../training/load.js';
 import { createMemoryDb } from './memory-db.js';
+import { createIdbDb } from './idb-db.js';
 
-// O nome antigo do banco fica, para o progresso de quem já usa o app não se perder.
-function createDexieDb() {
-    const dexie = new Dexie('MindForgeDB');
-    dexie.version(1).stores({
-        keyval: 'key', // 'profile', 'streak', 'categoryStats', 'generalStats', 'settings', 'sleepLog', 'loads'
-        scores: '++id, exerciseId, date',
-        daily: 'dateStr'
-    });
-    return dexie;
-}
-
-export let db = createDexieDb();
+// O nome antigo do banco (MindForgeDB) fica, para o progresso de quem já usa o app não se perder.
+export let db = createIdbDb();
 
 /** true quando o navegador não deixou salvar e o app está guardando tudo só em memória. */
 export function isMemoryOnly() {
