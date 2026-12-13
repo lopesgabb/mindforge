@@ -2747,3 +2747,8 @@ h1, h2, h3, .section-title, .page-header h1, .splash-title, .setup-title,
 .breathing-tech.selected-tech { border-color: var(--ink); background: var(--bg-card-hover); box-shadow: inset 3px 0 0 var(--ink); }
 .piano-key { box-shadow: none; }
 .mot-canvas { border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.memory-note {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    padding: 8px var(--sp-md); background: var(--ink); color: var(--paper);
+    font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.04em; text-align: center;
+}

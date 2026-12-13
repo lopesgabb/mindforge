@@ -36,21 +36,19 @@ async function init() {
         showFatalError();
         return;
     }
-    setTimeout(() => {
-        const splash = document.getElementById('splash-screen');
-        splash.style.animation = 'fadeOut 0.4s ease forwards';
-        setTimeout(async () => {
-            splash.classList.add('hidden');
-            try {
-                const profile = await Storage.getProfile();
-                if (!profile) showSetup();
-                else showApp();
-            } catch (error) {
-                console.error('Profile load failed', error);
-                showFatalError();
-            }
-        }, 400);
-    }, 2000);
+    // Sem espera artificial: a abertura só cobre o tempo de carregar os dados.
+    const splash = document.getElementById('splash-screen');
+    try {
+        const profile = await Storage.getProfile();
+        splash.classList.add('hidden');
+        if (!profile) showSetup();
+        else showApp();
+    } catch (error) {
+        console.error('Profile load failed', error);
+        showFatalError();
+        return;
+    }
+    if (Storage.isMemoryOnly()) showMemoryOnlyNotice();
 
     window.addEventListener('hashchange', handleRoute);
     document.addEventListener('click', (event) => {
@@ -60,6 +58,14 @@ async function init() {
         navigateTo(navTarget.dataset.nav);
     });
     setupOfflineIndicator();
+}
+
+function showMemoryOnlyNotice() {
+    const note = document.createElement('div');
+    note.className = 'memory-note';
+    note.setAttribute('role', 'status');
+    note.textContent = 'Este navegador não deixa o Mentis salvar aqui. Você pode treinar, mas o progresso some ao fechar a página.';
+    document.body.appendChild(note);
 }
 
 function setupOfflineIndicator() {

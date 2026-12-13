@@ -1,14 +1,29 @@
 import Dexie from 'dexie';
 import * as Levels from '../core/levels.js';
 import * as Load from '../training/load.js';
+import { createMemoryDb } from './memory-db.js';
 
-export const db = new Dexie('MindForgeDB');
+// O nome antigo do banco fica, para o progresso de quem já usa o app não se perder.
+function createDexieDb() {
+    const dexie = new Dexie('MindForgeDB');
+    dexie.version(1).stores({
+        keyval: 'key', // 'profile', 'streak', 'categoryStats', 'generalStats', 'settings', 'sleepLog', 'loads'
+        scores: '++id, exerciseId, date',
+        daily: 'dateStr'
+    });
+    return dexie;
+}
 
-db.version(1).stores({
-    keyval: 'key', // 'profile', 'streak', 'categoryStats', 'generalStats', 'settings', 'sleepLog'
-    scores: '++id, exerciseId, date',
-    daily: 'dateStr'
-});
+export let db = createDexieDb();
+
+/** true quando o navegador não deixou salvar e o app está guardando tudo só em memória. */
+export function isMemoryOnly() {
+    return db.memoryOnly === true;
+}
+
+function safeLocalStorage() {
+    try { return window.localStorage; } catch { return null; }
+}
 
 const PREFIX = 'mindforge_';
 const MAX_SCORES_PER_EXERCISE = 100;
@@ -102,19 +117,29 @@ function sanitizeKeyval(key, value) {
 
 export async function initStorage() {
     // Pede ao navegador para não apagar os dados quando faltar espaço (sem efeito se ele recusar).
-    if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persisted()
-            .then(persisted => persisted || navigator.storage.persist())
-            .catch(() => {});
+    try {
+        if (navigator.storage && navigator.storage.persist) {
+            navigator.storage.persisted()
+                .then(persisted => persisted || navigator.storage.persist())
+                .catch(() => {});
+        }
+    } catch { /* sem pedido de armazenamento persistente */ }
+    try {
+        await db.open();
+        await db.keyval.get('settings');
+    } catch (error) {
+        console.warn('IndexedDB indisponível; o progresso fica só em memória nesta aba.', error);
+        db = createMemoryDb();
+        return;
     }
-    const migrated = localStorage.getItem('mindforge_migrated');
-    if (!migrated) {
-        await migrateFromLocalStorage();
-        localStorage.setItem('mindforge_migrated', 'true');
+    const local = safeLocalStorage();
+    if (local && !local.getItem('mindforge_migrated')) {
+        await migrateFromLocalStorage(local);
+        local.setItem('mindforge_migrated', 'true');
     }
 }
 
-async function migrateFromLocalStorage() {
+async function migrateFromLocalStorage(localStorage) {
     const data = {};
     Object.keys(localStorage)
         .filter(k => k.startsWith(PREFIX) && k !== 'mindforge_migrated')
@@ -423,6 +448,7 @@ export async function importData(data) {
                 exerciseId: item.exerciseId.slice(0, 64),
                 score: toNumber(item.score, 0, 100, 0),
                 difficulty: [1, 2, 3].includes(Number(item.difficulty)) ? Number(item.difficulty) : 1,
+                ...(Number.isInteger(item.level) && item.level >= Load.MIN_LEVEL && item.level <= Load.MAX_LEVEL ? { level: item.level } : {}),
                 time: toNumber(item.time, 0, 86_400, 0),
                 date: typeof item.date === 'string' ? item.date : new Date().toISOString()
             }));
