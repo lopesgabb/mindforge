@@ -1,12 +1,13 @@
 /**
- * MindForge - Memory Exercises
+ * Mentis: exercícios de memória
  * 1. Cartas de Memória (Memory Cards)
  * 2. Sequência de Cores (Simon/Sequence Recall)
  * 3. Memória Numérica (Number Memory)
  */
 
 import * as utils from '../core/utils.js';
-import { sequenceStart, numberMemoryParams, spanScore } from '../training/params.js';
+import { sequenceStart, numberMemoryParams, spanScore, memoryCardsParams, levelForDifficulty } from '../training/params.js';
+import { SHAPES, FILLS, figureFromKey } from '../ui/figures.js';
 
 export const memory = [
     {
@@ -15,20 +16,18 @@ export const memory = [
         description: 'Vire duas cartas por vez e encontre todos os pares. Lembre onde cada figura apareceu.',
         category: 'memory',
         icon: '🃏',
-        init(container, difficulty, onComplete) {
-            const configs = {
-                1: { cols: 4, rows: 3 }, // 12 cards = 6 pairs
-                2: { cols: 4, rows: 4 }, // 16 cards = 8 pairs
-                3: { cols: 5, rows: 4 }  // 20 cards = 10 pairs
-            };
-            const config = configs[difficulty];
-            const totalCards = config.cols * config.rows;
-            const totalPairs = totalCards / 2;
+        init(container, difficulty, onComplete, opts = {}) {
+            const params = memoryCardsParams(opts.level || levelForDifficulty(difficulty));
+            const totalPairs = params.pairs;
+            const config = { cols: params.cols };
 
-            const emojis = ['🍎','🍊','🍋','🍇','🍉','🍓','🫐','🥝','🍑','🥭','🍌','🍒'];
-            const selected = emojis.slice(0, totalPairs);
-            let cards = [...selected, ...selected];
-            cards = utils.shuffleArray(cards);
+            // Nos níveis altos as figuras repetem a forma e mudam só o preenchimento.
+            const keys = params.similar
+                ? utils.shuffleArray(SHAPES).slice(0, Math.ceil(totalPairs / FILLS.length) + 1)
+                    .flatMap(shape => FILLS.map(fill => `${shape}:${fill}`))
+                : utils.shuffleArray(SHAPES).flatMap((shape, i) => [`${shape}:${FILLS[i % 2]}`, `${shape}:${FILLS[(i + 1) % 2]}`]);
+            const selected = utils.shuffleArray(keys).slice(0, totalPairs);
+            let cards = utils.shuffleArray([...selected, ...selected]);
 
             let flipped = [];
             let matched = 0;
@@ -43,11 +42,11 @@ export const memory = [
                 </div>
                 <div class="exercise-area">
                     <div class="memory-grid" id="memory-grid" style="grid-template-columns: repeat(${config.cols}, 1fr);">
-                        ${cards.map((emoji, i) => `
-                            <div class="memory-card" data-index="${i}" data-emoji="${emoji}">
-                                <div class="memory-card-front">❓</div>
-                                <div class="memory-card-back">${emoji}</div>
-                            </div>
+                        ${cards.map((key, i) => `
+                            <button type="button" class="memory-card" data-index="${i}" data-emoji="${key}" aria-label="Carta ${i + 1}">
+                                <span class="memory-card-front" aria-hidden="true"></span>
+                                <span class="memory-card-back">${figureFromKey(key, { size: 40 })}</span>
+                            </button>
                         `).join('')}
                     </div>
                 </div>
@@ -58,7 +57,7 @@ export const memory = [
             allCards.forEach(c => c.classList.add('flipped'));
             utils.registerTimer(setTimeout(() => {
                 allCards.forEach(c => c.classList.remove('flipped'));
-            }, difficulty === 1 ? 2000 : difficulty === 2 ? 1500 : 1000));
+            }, params.peekMs));
 
             container.querySelector('#memory-grid').addEventListener('click', (e) => {
                 const card = e.target.closest('.memory-card');
@@ -85,7 +84,7 @@ export const memory = [
                             const time = Math.round((Date.now() - startTime) / 1000);
                             const perfectMoves = totalPairs;
                             const efficiency = Math.max(0, Math.min(100, Math.round((perfectMoves / moves) * 100)));
-                            const timeBonus = Math.max(0, 100 - time);
+                            const timeBonus = Math.max(0, Math.min(100, 100 - (time - totalPairs * 3) * 2));
                             const score = Math.round((efficiency * 0.7) + (timeBonus * 0.3));
                             utils.registerTimer(setTimeout(() => {
                                 onComplete({

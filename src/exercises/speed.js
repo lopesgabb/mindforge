@@ -1,6 +1,7 @@
 import * as utils from '../core/utils.js';
+import { quickMatchParams, levelForDifficulty } from '../training/params.js';
 /**
- * MindForge - Speed Exercises
+ * Mentis: exercícios de velocidade
  * 1. Matemática Rápida (Speed Math)
  * 2. Comparação Rápida (Quick Match)
  * 3. Tempo de Reação (Reaction Time)
@@ -122,23 +123,38 @@ export const speed = [
     {
         id: 'quick-match',
         name: 'Comparação Rápida',
-        description: 'Dois itens aparecem. Decida, rápido e sem errar, se são iguais.',
+        description: 'Duas sequências aparecem. Decida, rápido e sem errar, se são idênticas.',
         category: 'speed',
-        icon: '<i class="ph ph-lightning"></i>',
-        init(container, difficulty, onComplete) {
-            const timeLimit = 30;
+        icon: '',
+        init(container, difficulty, onComplete, opts = {}) {
+            const params = quickMatchParams(opts.level || levelForDifficulty(difficulty));
+            const timeLimit = params.time;
             let timeLeft = timeLimit;
             let correctCount = 0;
-            let totalCount = 0;
+            let wrongCount = 0;
             let timerInterval = null;
-            const items = ['🍎','🍊','🍋','🍇','🍉','🍓','🫐','🥝','⭐','🌙','☀️','❤️','💎','🔥','🎵','🎯'];
-            const startTime = Date.now();
+            // Sem letras que se confundem no traço (I/1, O/0)
+            const ALPHABET = 'ABCDEFGHJKLMNPRSTVXZ23456789';
+            const pick = () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
 
             function generatePair() {
-                const a = items[Math.floor(Math.random() * items.length)];
-                const isSame = Math.random() > 0.5;
-                const b = isSame ? a : items.filter(x => x !== a)[Math.floor(Math.random() * (items.length - 1))];
-                return { a, b, isSame };
+                const a = Array.from({ length: params.length }, pick);
+                const isSame = Math.random() < 0.5;
+                const b = [...a];
+                if (!isSame) {
+                    const i = Math.floor(Math.random() * a.length);
+                    const swap = (params.swapOnly || Math.random() < 0.4) && a.length > 1;
+                    if (swap) {
+                        const j = i === a.length - 1 ? i - 1 : i + 1;
+                        if (b[i] === b[j]) b[j] = ALPHABET[(ALPHABET.indexOf(b[j]) + 1) % ALPHABET.length];
+                        else [b[i], b[j]] = [b[j], b[i]];
+                    } else {
+                        let c = pick();
+                        while (c === a[i]) c = pick();
+                        b[i] = c;
+                    }
+                }
+                return { a: a.join(''), b: b.join(''), isSame };
             }
 
             let currentPair = null;
@@ -148,27 +164,24 @@ export const speed = [
                 const display = container.querySelector('#match-display');
                 if (display) {
                     display.innerHTML = `
-                        <div class="match-item">${currentPair.a}</div>
-                        <div class="match-vs">VS</div>
-                        <div class="match-item">${currentPair.b}</div>
+                        <div class="match-item match-string">${currentPair.a}</div>
+                        <div class="match-item match-string">${currentPair.b}</div>
                     `;
-                    display.style.animation = 'none';
-                    display.offsetHeight;
-                    display.style.animation = 'fadeIn 0.15s ease';
                 }
             }
 
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span><i class="ph ph-timer"></i> <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
-                    <span>Acertos: <span class="score-value" id="correct-count">0</span></span>
+                    <span>Tempo <span class="score-value exercise-timer" id="timer">${timeLeft}s</span></span>
+                    <span>Acertos <span class="score-value" id="correct-count">0</span></span>
                 </div>
                 <div class="exercise-area">
-                    <div class="match-display" id="match-display"></div>
+                    <div class="match-display match-stack" id="match-display" aria-live="polite"></div>
                     <div class="match-buttons">
-                        <button class="btn btn-secondary btn-lg" id="btn-same"><i class="ph ph-check-circle"></i> Iguais</button>
-                        <button class="btn btn-secondary btn-lg" id="btn-diff">❌ Diferentes</button>
+                        <button class="btn btn-secondary btn-lg" id="btn-same">Iguais</button>
+                        <button class="btn btn-secondary btn-lg" id="btn-diff">Diferentes</button>
                     </div>
+                    <p class="exercise-hint">No teclado: ← iguais, → diferentes</p>
                 </div>
             `;
 
@@ -178,10 +191,16 @@ export const speed = [
             const timerEl = container.querySelector('#timer');
 
             function checkAnswer(playerSays) {
-                totalCount++;
+                if (timeLeft <= 0) return;
                 if (playerSays === currentPair.isSame) {
                     correctCount++;
                     correctEl.textContent = correctCount;
+                } else {
+                    wrongCount++;
+                    const display = container.querySelector('#match-display');
+                    display.classList.remove('flash-wrong');
+                    void display.offsetWidth;
+                    display.classList.add('flash-wrong');
                 }
                 renderPair();
             }
@@ -189,31 +208,30 @@ export const speed = [
             container.querySelector('#btn-same').addEventListener('click', () => checkAnswer(true));
             container.querySelector('#btn-diff').addEventListener('click', () => checkAnswer(false));
 
-            // Keyboard shortcuts
             document.addEventListener('keydown', function keyHandler(e) {
                 if (!container.isConnected || timeLeft <= 0) {
                     document.removeEventListener('keydown', keyHandler);
                     return;
                 }
-                if (e.key === 'ArrowLeft' || e.key === 'a') checkAnswer(true);
-                if (e.key === 'ArrowRight' || e.key === 'd') checkAnswer(false);
+                if (e.key === 'ArrowLeft') checkAnswer(true);
+                if (e.key === 'ArrowRight') checkAnswer(false);
             });
 
             timerInterval = utils.registerTimer(setInterval(() => {
                 timeLeft--;
                 timerEl.textContent = `${timeLeft}s`;
                 if (timeLeft <= 10) timerEl.classList.add('warning');
-                if (timeLeft <= 5) timerEl.classList.remove('warning'), timerEl.classList.add('danger');
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
-                    const expectedCorrect = difficulty === 1 ? 12 : difficulty === 2 ? 15 : 18;
-                    const score = Math.min(100, Math.round((correctCount / expectedCorrect) * 100));
+                    // Chutar não compensa: cada erro desconta um acerto.
+                    const expected = timeLimit / (0.8 + 0.25 * params.length);
+                    const score = Math.max(0, Math.min(100, Math.round(((correctCount - wrongCount) / expected) * 100)));
                     onComplete({
                         score,
                         correct: correctCount,
-                        total: totalCount,
+                        total: correctCount + wrongCount,
                         time: timeLimit,
-                        detail: `${correctCount} acertos em ${timeLimit}s`
+                        detail: `${correctCount} acertos e ${wrongCount} erros em ${timeLimit} s`
                     });
                 }
             }, 1000));
@@ -261,7 +279,7 @@ export const speed = [
                     clearTimeout(waitTimeout);
                     state = 'too-early';
                     area.className = 'reaction-area too-early';
-                    area.textContent = 'Muito cedo! 😅\nClique para tentar de novo';
+                    area.textContent = 'Cedo demais.\nToque para tentar de novo';
                     round--;
                     return;
                 }

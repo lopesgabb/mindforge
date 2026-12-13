@@ -1,4 +1,6 @@
 import * as utils from '../core/utils.js';
+import { oddFinderParams, levelForDifficulty } from '../training/params.js';
+import { SHAPES, FILLS, figure } from '../ui/figures.js';
 /**
  * MindForge - Attention Exercises
  * 1. Teste Stroop (Stroop Challenge)
@@ -134,89 +136,89 @@ export const attention = [
     {
         id: 'focus-finder',
         name: 'Encontre o Diferente',
-        description: 'Ache o único item diferente no meio dos iguais.',
+        description: 'Ache a única figura diferente no meio das iguais. Quanto mais carga, mais sutil a diferença.',
         category: 'attention',
-        icon: '<i class="ph ph-magnifying-glass"></i>',
-        init(container, difficulty, onComplete) {
-            const totalRounds = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
+        icon: '',
+        init(container, difficulty, onComplete, opts = {}) {
+            const params = oddFinderParams(opts.level || levelForDifficulty(difficulty));
+            const totalRounds = params.rounds;
             let round = 0;
             let correctCount = 0;
             let totalTime = 0;
             const startTime = Date.now();
-
-            const emojiPairs = [
-                ['😀', '😃'], ['🔵', '🟣'], ['🟢', '🟡'],
-                ['🐱', '🐶'], ['🌺', '🌸'], ['⬛', '⬜'],
-                ['🔴', '🟠'], ['👆', '👇'], ['⭐', '🌟'],
-                ['🍎', '🍏'], ['🐻', '🐼'], ['🎵', '🎶']
-            ];
+            const ROTATABLE = ['triangle', 'arch', 'star'];
 
             function generateGrid() {
-                const gridSize = difficulty === 1 ? 4 : difficulty === 2 ? 5 : 6;
+                const { gridSize, subtlety } = params;
                 const totalCells = gridSize * gridSize;
-                const pair = emojiPairs[Math.floor(Math.random() * emojiPairs.length)];
-                const majorIdx = Math.floor(Math.random() * 2);
-                const major = pair[majorIdx];
-                const minor = pair[1 - majorIdx];
                 const oddPosition = Math.floor(Math.random() * totalCells);
-
-                const cells = Array.from({ length: totalCells }, (_, i) =>
-                    i === oddPosition ? minor : major
-                );
-
+                let major, minor;
+                if (subtlety === 2) {
+                    const shape = ROTATABLE[Math.floor(Math.random() * ROTATABLE.length)];
+                    const fill = FILLS[Math.floor(Math.random() * FILLS.length)];
+                    major = figure(shape, fill, { size: 36, label: false });
+                    minor = figure(shape, fill, { size: 36, rotate: 180, label: false });
+                } else if (subtlety === 1) {
+                    const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                    const [f1, f2] = utils.shuffleArray(FILLS);
+                    major = figure(shape, f1, { size: 36, label: false });
+                    minor = figure(shape, f2, { size: 36, label: false });
+                } else {
+                    const [s1, s2] = utils.shuffleArray(SHAPES);
+                    const fill = FILLS[Math.floor(Math.random() * 2)];
+                    major = figure(s1, fill, { size: 36, label: false });
+                    minor = figure(s2, fill, { size: 36, label: false });
+                }
+                const cells = Array.from({ length: totalCells }, (_, i) => (i === oddPosition ? minor : major));
                 return { cells, oddPosition, gridSize };
             }
 
-            function showRound() {
-                if (round >= totalRounds) {
-                    const totalElapsed = Math.round((Date.now() - startTime) / 1000);
-                    const avgTime = Math.round(totalTime / totalRounds);
-                    const expected = difficulty === 1 ? 4000 : difficulty === 2 ? 3000 : 2000;
-                    const score = Math.min(100, Math.max(0, Math.round(((expected * 2 - avgTime) / (expected * 2)) * 100)));
-                    return onComplete({
-                        score: Math.max(10, score),
-                        correct: correctCount,
-                        total: totalRounds,
-                        time: totalElapsed,
-                        detail: `Tempo médio: ${(avgTime / 1000).toFixed(1)}s por rodada`
-                    });
-                }
+            function finish() {
+                const totalElapsed = Math.round((Date.now() - startTime) / 1000);
+                const avgTime = totalTime / totalRounds;
+                const accuracy = correctCount / totalRounds;
+                const speed = Math.max(0, Math.min(1, (params.expectedMs * 2 - avgTime) / params.expectedMs));
+                const score = Math.round(100 * (accuracy * 0.6 + accuracy * speed * 0.4));
+                onComplete({
+                    score,
+                    correct: correctCount,
+                    total: totalRounds,
+                    time: totalElapsed,
+                    detail: `${correctCount} de ${totalRounds}, ${(avgTime / 1000).toFixed(1)} s por rodada`
+                });
+            }
 
+            function showRound() {
+                if (round >= totalRounds) return finish();
                 round++;
                 const { cells, oddPosition, gridSize } = generateGrid();
                 const roundStart = Date.now();
 
                 container.innerHTML = `
                     <div class="exercise-score-bar">
-                        <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                        <span>Acertos: <span class="score-value">${correctCount}</span></span>
+                        <span>Rodada <span class="score-value">${round}/${totalRounds}</span></span>
+                        <span>Acertos <span class="score-value">${correctCount}</span></span>
                     </div>
                     <div class="exercise-area">
-                        <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Encontre o diferente!</p>
-                        <div class="focus-grid" style="grid-template-columns: repeat(${gridSize}, 1fr);">
-                            ${cells.map((emoji, i) => `
-                                <div class="focus-cell" data-index="${i}">${emoji}</div>
-                            `).join('')}
+                        <div class="focus-grid figure-grid" style="grid-template-columns: repeat(${gridSize}, 1fr);">
+                            ${cells.map((svg, i) => `<button type="button" class="focus-cell" data-index="${i}" aria-label="Figura ${i + 1}">${svg}</button>`).join('')}
                         </div>
                     </div>
                 `;
 
                 container.querySelector('.focus-grid').addEventListener('click', (e) => {
                     const cell = e.target.closest('.focus-cell');
-                    if (!cell) return;
-                    const idx = parseInt(cell.dataset.index);
-                    const elapsed = Date.now() - roundStart;
-                    totalTime += elapsed;
-
+                    if (!cell || cell.closest('.focus-grid').dataset.done) return;
+                    cell.closest('.focus-grid').dataset.done = '1';
+                    const idx = parseInt(cell.dataset.index, 10);
+                    totalTime += Date.now() - roundStart;
                     if (idx === oddPosition) {
                         cell.classList.add('correct');
                         correctCount++;
                     } else {
                         cell.classList.add('wrong');
-                        const correctCell = container.querySelector(`[data-index="${oddPosition}"]`);
-                        correctCell.classList.add('correct');
+                        container.querySelector(`[data-index="${oddPosition}"]`).classList.add('correct');
                     }
-
                     utils.registerTimer(setTimeout(() => showRound(), 600));
                 });
             }

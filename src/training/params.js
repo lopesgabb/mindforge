@@ -43,3 +43,51 @@ export function ufovExposure(level) {
 export function spanScore(roundsPassed) {
     return Math.max(0, Math.min(100, Math.round((roundsPassed / 5) * 100)));
 }
+
+const clampL = (level) => Math.max(1, Math.min(20, Math.round(Number(level) || 1)));
+
+/** Nível equivalente às três dificuldades fixas do "jogar sem mexer na carga". */
+export function levelForDifficulty(difficulty) {
+    return { 1: 3, 2: 10, 3: 17 }[difficulty] || 3;
+}
+
+/**
+ * Cartas de Memória: pares (4 a 12), colunas, tempo de espiada e se as figuras
+ * podem repetir a forma (mudando só o preenchimento), o que exige mais atenção.
+ */
+export function memoryCardsParams(level) {
+    const l = clampL(level);
+    const steps = [
+        [2, 4, 4], [5, 5, 5], [8, 6, 4], [11, 8, 4], [14, 9, 6], [17, 10, 5], [20, 12, 6]
+    ];
+    const [, pairs, cols] = steps.find(([max]) => l <= max);
+    return {
+        pairs,
+        cols,
+        peekMs: Math.round(2500 - levelProgress(l) * 1900), // 2,5 s → 0,6 s
+        similar: l >= 9
+    };
+}
+
+/** Comparação Rápida: tamanho das sequências comparadas (3 a 9) e quanto o erro se esconde. */
+export function quickMatchParams(level) {
+    const l = clampL(level);
+    return {
+        length: 3 + Math.floor((l - 1) / 3),
+        // nos níveis altos a diferença é uma troca de vizinhos, mais difícil de ver
+        swapOnly: l >= 12,
+        time: 45
+    };
+}
+
+/** Encontre o Diferente: tamanho da grade (4 a 7) e quão parecido é o intruso. */
+export function oddFinderParams(level) {
+    const l = clampL(level);
+    return {
+        gridSize: 4 + Math.floor((l - 1) / 6),
+        rounds: 8,
+        // 0: forma diferente; 1: só o preenchimento; 2: só a rotação (letras espelhadas)
+        subtlety: l <= 6 ? 0 : l <= 13 ? 1 : 2,
+        expectedMs: Math.round(3500 - levelProgress(l) * 1200)
+    };
+}

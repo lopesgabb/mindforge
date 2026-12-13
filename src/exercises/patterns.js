@@ -1,6 +1,10 @@
 import * as utils from '../core/utils.js';
+import { levelForDifficulty } from '../training/params.js';
+import { INTRUSO, intrusoTier } from '../content/intruso.js';
+import { generateSequence, sequenceTier, itemKey } from '../content/sequences.js';
+import { figure } from '../ui/figures.js';
 /**
- * MindForge - Pattern Recognition Exercises
+ * Mentis: exercícios de padrões
  * 1. Intruso (Odd One Out)
  * 2. Sequência Visual (Visual Sequence)
  * 3. Padrão de Cores (Color Pattern)
@@ -12,76 +16,69 @@ export const patterns = [
         name: 'Intruso',
         description: 'Um item não pertence ao grupo. Descubra qual e por quê.',
         category: 'patterns',
-        icon: '🔎',
-        init(container, difficulty, onComplete) {
-            const totalRounds = difficulty === 1 ? 8 : difficulty === 2 ? 10 : 12;
+        icon: '',
+        init(container, difficulty, onComplete, opts = {}) {
+            const tier = intrusoTier(opts.level || levelForDifficulty(difficulty));
+            const totalRounds = 8;
             let round = 0;
             let correct = 0;
             const startTime = Date.now();
+            // Maioria das rodadas no nível atual, algumas de revisão abaixo.
+            const pool = INTRUSO.filter(g => g.tier === tier);
+            const review = INTRUSO.filter(g => g.tier < tier);
+            const order = utils.shuffleArray(pool);
 
-            const groups = [
-                { category: 'Frutas', members: ['🍎','🍊','🍋','🍇','🍉','🍓','🍌','🍑'], intruders: ['🚗','🏠','📚','⚽','🎸','✈️','💡','🔑'] },
-                { category: 'Animais', members: ['🐱','🐶','🐰','🐻','🦊','🐸','🐵','🐼'], intruders: ['🌺','🎵','📱','🍕','🎨','⭐','💎','🎲'] },
-                { category: 'Esportes', members: ['⚽','🏀','🎾','🏐','🏈','⚾','🏓','🥊'], intruders: ['🍎','📚','🎵','🌺','🏠','🚗','💡','🔑'] },
-                { category: 'Música', members: ['🎵','🎶','🎸','🎹','🎺','🥁','🎷','🎻'], intruders: ['⚽','🍕','🚗','📚','🌺','🐱','💎','🔑'] },
-                { category: 'Transporte', members: ['🚗','🚌','✈️','🚂','🚢','🏍️','🚁','🚲'], intruders: ['🍎','🎵','⚽','🐱','🌺','💡','📚','🎲'] },
-                { category: 'Clima', members: ['☀️','🌧️','⛈️','🌪️','❄️','🌈','⛅','🌫️'], intruders: ['🍎','🚗','⚽','🐱','🎵','📱','💎','🔑'] },
-                { category: 'Comida', members: ['🍕','🍔','🌮','🍣','🍜','🥗','🍰','🍩'], intruders: ['⚽','🎵','🚗','🐱','✈️','💡','📚','🌺'] },
-                { category: 'Natureza', members: ['🌺','🌸','🌻','🌷','🌹','💐','🌼','🌿'], intruders: ['🚗','⚽','🎵','📱','🍕','💎','🐱','🔑'] }
-            ];
+            function pickGroup(i) {
+                if (review.length && Math.random() < 0.25) return review[Math.floor(Math.random() * review.length)];
+                return order[i % order.length];
+            }
 
             function showRound() {
                 if (round >= totalRounds) {
                     const time = Math.round((Date.now() - startTime) / 1000);
-                    const score = Math.round((correct / totalRounds) * 100);
                     return onComplete({
-                        score,
+                        score: Math.round((correct / totalRounds) * 100),
                         correct,
                         total: totalRounds,
                         time,
-                        detail: `${correct}/${totalRounds} corretas`
+                        detail: `${correct} de ${totalRounds} intrusos encontrados`
                     });
                 }
 
+                const group = pickGroup(round);
                 round++;
-                const group = groups[Math.floor(Math.random() * groups.length)];
-                const numItems = difficulty === 1 ? 4 : difficulty === 2 ? 6 : 8;
-                const members = utils.shuffleArray(group.members).slice(0, numItems - 1);
+                const members = utils.shuffleArray(group.members).slice(0, 4);
                 const intruder = group.intruders[Math.floor(Math.random() * group.intruders.length)];
-                const allItems = utils.shuffleArray([...members, intruder]);
-                const intruderIdx = allItems.indexOf(intruder);
-
-                const cols = numItems <= 4 ? 2 : numItems <= 6 ? 3 : 4;
+                const allItems = utils.shuffleArray([...members, intruder.word]);
+                const intruderIdx = allItems.indexOf(intruder.word);
 
                 container.innerHTML = `
                     <div class="exercise-score-bar">
-                        <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                        <span>Acertos: <span class="score-value">${correct}</span></span>
+                        <span>Rodada <span class="score-value">${round}/${totalRounds}</span></span>
+                        <span>Acertos <span class="score-value">${correct}</span></span>
                     </div>
                     <div class="exercise-area">
-                        <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Qual NÃO pertence ao grupo?</p>
-                        <div class="focus-grid" style="grid-template-columns: repeat(${cols}, 1fr); max-width: ${cols * 80}px;">
-                            ${allItems.map((item, i) => `
-                                <div class="focus-cell" data-index="${i}" style="font-size: 2rem;">${item}</div>
-                            `).join('')}
+                        <p class="exercise-prompt">Qual não pertence ao grupo?</p>
+                        <div class="word-options">
+                            ${allItems.map((item, i) => `<button type="button" class="option-btn word-option" data-index="${i}">${item}</button>`).join('')}
                         </div>
+                        <p class="exercise-why" id="why" role="status"></p>
                     </div>
                 `;
 
-                container.querySelector('.focus-grid').addEventListener('click', (e) => {
-                    const cell = e.target.closest('.focus-cell');
-                    if (!cell) return;
-                    const idx = parseInt(cell.dataset.index);
-
-                    if (idx === intruderIdx) {
-                        cell.classList.add('correct');
-                        correct++;
-                    } else {
-                        cell.classList.add('wrong');
-                        container.querySelector(`[data-index="${intruderIdx}"]`).classList.add('correct');
-                    }
-
-                    utils.registerTimer(setTimeout(() => showRound(), 600));
+                const optionsEl = container.querySelector('.word-options');
+                optionsEl.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.word-option');
+                    if (!btn || optionsEl.dataset.done) return;
+                    optionsEl.dataset.done = '1';
+                    const idx = parseInt(btn.dataset.index, 10);
+                    const right = idx === intruderIdx;
+                    if (right) correct++;
+                    btn.classList.add(right ? 'correct' : 'wrong');
+                    if (!right) optionsEl.querySelector(`[data-index="${intruderIdx}"]`).classList.add('correct');
+                    container.querySelector('#why').innerHTML =
+                        `<strong>${intruder.word}</strong> ${intruder.why}. Os outros ${group.rule}.`;
+                    utils.registerTimer(setTimeout(() => showRound(), right ? 1800 : 2600));
                 });
             }
 
@@ -91,96 +88,64 @@ export const patterns = [
     {
         id: 'visual-sequence',
         name: 'Sequência Visual',
-        description: 'Observe como a sequência muda e escolha o próximo item.',
+        description: 'Descubra a regra que muda as figuras e escolha a próxima.',
         category: 'patterns',
-        icon: '🔄',
-        init(container, difficulty, onComplete) {
-            const totalRounds = difficulty === 1 ? 6 : difficulty === 2 ? 8 : 10;
+        icon: '',
+        init(container, difficulty, onComplete, opts = {}) {
+            const tier = sequenceTier(opts.level || levelForDifficulty(difficulty));
+            const totalRounds = 8;
             let round = 0;
             let correct = 0;
             const startTime = Date.now();
 
-            // Sequence patterns using emoji
-            const sequencePatterns = [
-                // Repeating AB pattern
-                { seq: ['🔴','🔵','🔴','🔵'], answer: '🔴', wrongs: ['🟢','🔵','🟡'] },
-                { seq: ['⭐','🌙','⭐','🌙'], answer: '⭐', wrongs: ['☀️','🌙','💫'] },
-                // ABC repeating
-                { seq: ['🟢','🟡','🔴','🟢','🟡'], answer: '🔴', wrongs: ['🟢','🔵','🟡'] },
-                { seq: ['🐱','🐶','🐰','🐱','🐶'], answer: '🐰', wrongs: ['🐱','🐶','🐻'] },
-                // Growing pattern
-                { seq: ['⭐','⭐⭐','⭐⭐⭐'], answer: '⭐⭐⭐⭐', wrongs: ['⭐⭐','⭐⭐⭐','⭐'] },
-                { seq: ['🔵','🔵🔵','🔵🔵🔵'], answer: '🔵🔵🔵🔵', wrongs: ['🔵','🔵🔵🔵','🔵🔵'] },
-                // Alternating with growth
-                { seq: ['🍎','🍊','🍎🍎','🍊🍊'], answer: '🍎🍎🍎', wrongs: ['🍊🍊🍊','🍎🍎','🍊'] },
-                // Shape rotation / transformation
-                { seq: ['◀️','🔼','▶️'], answer: '🔽', wrongs: ['◀️','🔼','▶️'] },
-                { seq: ['1️⃣','2️⃣','3️⃣','4️⃣'], answer: '5️⃣', wrongs: ['6️⃣','3️⃣','1️⃣'] },
-                { seq: ['🌑','🌓','🌕'], answer: '🌗', wrongs: ['🌑','🌕','🌓'] },
-                // Color sequence
-                { seq: ['❤️','🧡','💛'], answer: '💚', wrongs: ['❤️','💜','🧡'] },
-                { seq: ['🟥','🟧','🟨','🟩'], answer: '🟦', wrongs: ['🟥','🟧','🟪'] },
-                // Size/count
-                { seq: ['🏠','🏠🏠','🏠🏠🏠'], answer: '🏠🏠🏠🏠', wrongs: ['🏠🏠','🏠','🏠🏠🏠'] },
-                // Animal families
-                { seq: ['🐣','🐥','🐔'], answer: '🐓', wrongs: ['🐣','🐥','🐤'] },
-                { seq: ['🌱','🌿','🌳'], answer: '🎄', wrongs: ['🌱','🌿','🍀'] }
-            ];
-
-            const shuffledPatterns = utils.shuffleArray(sequencePatterns);
+            const cell = (item) => `<span class="seq-cell">${
+                Array.from({ length: item.count }, () => figure(item.shape, item.fill, { size: item.count > 2 ? 22 : 30, rotate: item.rot % 360, label: false })).join('')
+            }</span>`;
 
             function showRound() {
                 if (round >= totalRounds) {
                     const time = Math.round((Date.now() - startTime) / 1000);
-                    const score = Math.round((correct / totalRounds) * 100);
                     return onComplete({
-                        score,
+                        score: Math.round((correct / totalRounds) * 100),
                         correct,
                         total: totalRounds,
                         time,
-                        detail: `${correct}/${totalRounds} corretas`
+                        detail: `${correct} de ${totalRounds} regras descobertas`
                     });
                 }
-
-                const pattern = shuffledPatterns[round % shuffledPatterns.length];
                 round++;
-
-                const options = utils.shuffleArray([pattern.answer, ...pattern.wrongs.slice(0, 3)]);
+                const r = generateSequence(tier);
+                const answerKey = itemKey(r.answer);
 
                 container.innerHTML = `
                     <div class="exercise-score-bar">
-                        <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                        <span>Acertos: <span class="score-value">${correct}</span></span>
+                        <span>Rodada <span class="score-value">${round}/${totalRounds}</span></span>
+                        <span>Acertos <span class="score-value">${correct}</span></span>
                     </div>
                     <div class="exercise-area">
-                        <p style="color: var(--text-secondary); margin-bottom: var(--sp-md);">Qual é o próximo da sequência?</p>
-                        <div class="sequence-display">
-                            ${pattern.seq.map(item => `<span>${item}</span>`).join('<span class="sequence-arrow">→</span>')}
-                            <span class="sequence-arrow">→</span>
-                            <span class="sequence-blank">?</span>
+                        <p class="exercise-prompt">Qual vem depois?</p>
+                        <div class="sequence-display figure-seq" aria-label="Sequência de ${r.seq.length} figuras">
+                            ${r.seq.map(cell).join('')}
+                            <span class="seq-cell seq-blank">?</span>
                         </div>
-                        <div class="options-grid">
-                            ${options.map((o, i) => `<button class="option-btn" data-idx="${i}">${o}</button>`).join('')}
+                        <div class="options-grid figure-options">
+                            ${r.options.map((o, i) => `<button type="button" class="option-btn" data-key="${itemKey(o)}" aria-label="Opção ${i + 1}">${cell(o)}</button>`).join('')}
                         </div>
+                        <p class="exercise-why" id="why" role="status"></p>
                     </div>
                 `;
 
-                container.querySelector('.options-grid').addEventListener('click', (e) => {
+                const grid = container.querySelector('.options-grid');
+                grid.addEventListener('click', (e) => {
                     const btn = e.target.closest('.option-btn');
-                    if (!btn) return;
-                    const idx = parseInt(btn.dataset.idx);
-
-                    if (options[idx] === pattern.answer) {
-                        btn.classList.add('correct');
-                        correct++;
-                    } else {
-                        btn.classList.add('wrong');
-                        // highlight correct
-                        const correctIdx = options.indexOf(pattern.answer);
-                        container.querySelector(`[data-idx="${correctIdx}"]`).classList.add('correct');
-                    }
-
-                    utils.registerTimer(setTimeout(() => showRound(), 700));
+                    if (!btn || grid.dataset.done) return;
+                    grid.dataset.done = '1';
+                    const right = btn.dataset.key === answerKey;
+                    if (right) correct++;
+                    btn.classList.add(right ? 'correct' : 'wrong');
+                    if (!right) grid.querySelector(`[data-key="${answerKey}"]`)?.classList.add('correct');
+                    container.querySelector('#why').textContent = r.why;
+                    utils.registerTimer(setTimeout(() => showRound(), right ? 1400 : 2400));
                 });
             }
 
