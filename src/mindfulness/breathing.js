@@ -59,13 +59,10 @@ export const breathing = {
     renderSelector(container, onStart) {
         const self = this;
         container.innerHTML = `
-            <div class="page-header" style="animation: fadeInUp 0.4s ease;">
-                <h1><i class="ph ph-wind"></i> Respiração Guiada</h1>
-                <p>Escolha uma técnica e duração</p>
-            </div>
+            <p class="agora-lead">Escolha uma técnica e quanto tempo.</p>
             <div class="exercise-list" style="animation: fadeInUp 0.5s ease; margin-bottom: var(--sp-xl);">
                 ${this.techniques.map((t, i) => `
-                    <div class="exercise-item breathing-tech ${i === 0 ? 'selected-tech' : ''}" data-tech="${i}" style="${i === 0 ? 'border-color: var(--violet-500); background: rgba(139,92,246,0.1);' : ''}">
+                    <div class="exercise-item breathing-tech ${i === 0 ? 'selected-tech' : ''}" data-tech="${i}" aria-pressed="${i === 0}" role="button" tabindex="0">
                         <span class="exercise-item-icon"><i class="ph ph-wind"></i></span>
                         <div class="exercise-item-info">
                             <div class="exercise-item-name">${t.name}</div>
@@ -89,13 +86,16 @@ export const breathing = {
         let selectedDur = 0;
 
         container.querySelectorAll('.breathing-tech').forEach(item => {
+            item.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
+            });
             item.addEventListener('click', () => {
                 container.querySelectorAll('.breathing-tech').forEach(i => {
-                    i.style.borderColor = '';
-                    i.style.background = '';
+                    i.classList.remove('selected-tech');
+                    i.setAttribute('aria-pressed', 'false');
                 });
-                item.style.borderColor = 'var(--violet-500)';
-                item.style.background = 'rgba(139,92,246,0.1)';
+                item.classList.add('selected-tech');
+                item.setAttribute('aria-pressed', 'true');
                 selectedTech = parseInt(item.dataset.tech);
             });
         });
@@ -144,8 +144,7 @@ export const breathing = {
 
             const circleSize = 100 + circleScale * 100; // 100px to 200px
 
-            const phaseColor = phase.action === 'expand' ? 'var(--cyan-400)' : 
-                               phase.action === 'shrink' ? 'var(--violet-400)' : 'var(--amber-400)';
+            const phaseColor = phase.action === 'hold' || (phase.action !== 'expand' && phase.action !== 'shrink') ? 'var(--bronze)' : 'var(--ink)';
 
             container.innerHTML = `
                 <div class="exercise-area" style="min-height: 80vh; min-height: 80dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
@@ -157,19 +156,18 @@ export const breathing = {
                         width: ${circleSize}px;
                         height: ${circleSize}px;
                         border-radius: 50%;
-                        background: radial-gradient(circle, ${phaseColor}33, ${phaseColor}11);
-                        border: 3px solid ${phaseColor};
+                        background: rgba(255, 255, 255, 0.55);
+                        border: 1px solid ${phaseColor};
                         display: flex;
                         align-items: center;
                         justify-content: center;
                         transition: width 1s ease, height 1s ease, border-color 0.5s ease;
-                        box-shadow: 0 0 ${30 * circleScale}px ${phaseColor}44;
                     ">
                         <div style="text-align: center;">
-                            <div style="font-family: var(--font-heading); font-size: var(--fs-2xl); font-weight: 700; color: ${phaseColor};">
+                            <div style="font-family: var(--font-heading); font-size: var(--fs-2xl); font-weight: 500; font-style: italic; color: ${phaseColor};">
                                 ${phase.name}
                             </div>
-                            <div style="font-size: var(--fs-3xl); font-weight: 800; color: var(--text-primary); margin-top: 4px;">
+                            <div style="font-family: var(--font-heading); font-size: var(--fs-3xl); font-weight: 500; color: var(--text-primary); margin-top: 4px;">
                                 ${Math.ceil(phase.duration - phaseElapsed)}
                             </div>
                         </div>
@@ -180,7 +178,7 @@ export const breathing = {
                     </div>
 
                     <button class="btn btn-ghost" id="stop-breathing" style="margin-top: var(--sp-xl);">
-                        ⏹️ Encerrar
+                        Encerrar
                     </button>
                 </div>
             `;

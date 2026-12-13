@@ -57,7 +57,7 @@ export const ufov = {
             container.innerHTML = `
                 <div class="exercise-score-bar">
                     <span>Rodada: <span class="score-value">${round}/${totalRounds}</span></span>
-                    <span>Exposição: <span class="score-value" style="color:var(--cyan-400);">${exposureTime}ms</span></span>
+                    <span>Exposição: <span class="score-value" >${exposureTime}ms</span></span>
                 </div>
                 <div class="exercise-area">
                     <div class="ufov-field" id="ufov-field">
@@ -114,10 +114,10 @@ export const ufov = {
 
                     if (centerCorrect) {
                         btn.style.borderColor = 'var(--green-500)';
-                        btn.style.background = 'rgba(34,197,94,0.15)';
+                        btn.style.background = 'rgba(46,107,63,0.15)';
                     } else {
                         btn.style.borderColor = 'var(--red-500)';
-                        btn.style.background = 'rgba(239,68,68,0.15)';
+                        btn.style.background = 'rgba(166,58,43,0.15)';
                     }
 
                     if (hasPeripheral) {
@@ -151,14 +151,14 @@ export const ufov = {
                     const peripheralCorrect = chosen === targetPos;
 
                     if (peripheralCorrect) {
-                        pos.style.background = 'rgba(34,197,94,0.3)';
+                        pos.style.background = 'rgba(46,107,63,0.3)';
                         pos.style.borderColor = 'var(--green-500)';
                     } else {
-                        pos.style.background = 'rgba(239,68,68,0.3)';
+                        pos.style.background = 'rgba(166,58,43,0.3)';
                         pos.style.borderColor = 'var(--red-500)';
                         const correctEl = container.querySelector(`[data-pos="${targetPos}"]`);
                         if (correctEl) {
-                            correctEl.style.background = 'rgba(34,197,94,0.3)';
+                            correctEl.style.background = 'rgba(46,107,63,0.3)';
                             correctEl.style.borderColor = 'var(--green-500)';
                         }
                     }

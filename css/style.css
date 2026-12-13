@@ -2744,3 +2744,6 @@ h1, h2, h3, .section-title, .page-header h1, .splash-title, .setup-title,
 .agora-setting .state { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
 .agora-setting.danger { color: var(--red-500); }
 .cal-day.today { border: 1px solid var(--ink); }
+.breathing-tech.selected-tech { border-color: var(--ink); background: var(--bg-card-hover); box-shadow: inset 3px 0 0 var(--ink); }
+.piano-key { box-shadow: none; }
+.mot-canvas { border: 1px solid var(--line); border-radius: var(--radius-sm); }

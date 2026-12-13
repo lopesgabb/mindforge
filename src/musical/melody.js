@@ -48,8 +48,8 @@ export const melody = {
                                 max-width: 60px;
                                 height: 120px;
                                 border-radius: 0 0 var(--radius-md) var(--radius-md);
-                                background: ${isSharp ? 'var(--bg-tertiary)' : 'linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03))'};
-                                border: 1px solid var(--border-glass);
+                                background: ${isSharp ? 'var(--bg-tertiary)' : '#FBFAF7'};
+                                border: 1px solid var(--ink);
                                 color: var(--text-primary);
                                 font-size: var(--fs-sm);
                                 font-weight: 600;
@@ -75,13 +75,13 @@ export const melody = {
                         // Highlight key
                         const key = container.querySelector(`[data-note="${note}"]`);
                         if (key) {
-                            key.style.background = 'var(--violet-500)';
+                            key.style.background = 'var(--ink)';
+                            key.style.color = 'var(--paper)';
                             key.style.transform = 'scaleY(0.97)';
-                            key.style.boxShadow = '0 0 15px rgba(139,92,246,0.5)';
                             setTimeout(() => {
                                 key.style.background = '';
+                                key.style.color = '';
                                 key.style.transform = '';
-                                key.style.boxShadow = '';
                             }, 350);
                         }
                     }, i * 600);
@@ -97,7 +97,7 @@ export const melody = {
             container.innerHTML = `
                 <div class="exercise-score-bar">
                     <span>Rodada: <span class="score-value">${round}</span></span>
-                    <span>Notas: <span class="score-value" style="color:var(--cyan-400);">${seqLength}</span></span>
+                    <span>Notas: <span class="score-value" >${seqLength}</span></span>
                 </div>
                 <div class="exercise-area">
                     <p id="melody-status" style="color: var(--text-secondary); text-align:center; margin-bottom: var(--sp-sm);">
@@ -137,7 +137,7 @@ export const melody = {
                     playerNotes.push(note);
 
                     // Visual feedback
-                    key.style.background = 'var(--cyan-500)';
+                    key.style.background = 'var(--bronze)';
                     key.style.transform = 'scaleY(0.97)';
                     setTimeout(() => {
                         key.style.background = '';

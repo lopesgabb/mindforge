@@ -115,7 +115,7 @@ export const hiit = {
             const isRest = phase === 'rest';
             const isCountdown = phase === 'countdown';
 
-            const phaseColor = isWork ? 'var(--red-400)' : isRest ? 'var(--green-400)' : 'var(--cyan-400)';
+            const phaseColor = isWork ? 'var(--red-500)' : isRest ? 'var(--green-500)' : 'var(--ink)';
             const phaseText = isWork ? 'ESFORÇO' : isRest ? 'DESCANSO' : isCountdown ? 'PREPARE-SE' : 'FIM';
             const totalDuration = isWork ? preset.work : isRest ? preset.rest : 3;
             const percent = (timeLeft / totalDuration) * 100;
@@ -137,7 +137,7 @@ export const hiit = {
 
                     <div class="hiit-timer-circle">
                         <svg width="240" height="240" viewBox="0 0 240 240">
-                            <circle cx="120" cy="120" r="${radius}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+                            <circle cx="120" cy="120" r="${radius}" fill="none" stroke="var(--line)" stroke-width="8"/>
                             <circle cx="120" cy="120" r="${radius}" fill="none" stroke="${phaseColor}" stroke-width="8"
                                 stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"
                                 stroke-linecap="round" transform="rotate(-90 120 120)"

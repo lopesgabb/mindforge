@@ -63,7 +63,7 @@ export const nback = {
         function renderUI() {
             container.innerHTML = `
                 <div class="exercise-score-bar">
-                    <span>N = <span class="score-value" id="nback-level" style="color:var(--cyan-400);">${n}</span></span>
+                    <span>N = <span class="score-value" id="nback-level" >${n}</span></span>
                     <span>Rodada: <span class="score-value" id="nback-round">0</span>/${config.totalRounds}</span>
                 </div>
                 <div class="exercise-area">
@@ -90,16 +90,18 @@ export const nback = {
                 playerPosMatch = true;
                 const btn = container.querySelector('#btn-pos-match');
                 btn.classList.add('selected');
-                btn.style.borderColor = 'var(--violet-500)';
-                btn.style.background = 'rgba(139,92,246,0.15)';
+                btn.style.borderColor = 'var(--ink)';
+                btn.style.background = 'var(--ink)';
+                btn.style.color = 'var(--paper)';
             });
 
             container.querySelector('#btn-aud-match').addEventListener('click', () => {
                 playerAudMatch = true;
                 const btn = container.querySelector('#btn-aud-match');
                 btn.classList.add('selected');
-                btn.style.borderColor = 'var(--cyan-500)';
-                btn.style.background = 'rgba(6,182,212,0.15)';
+                btn.style.borderColor = 'var(--ink)';
+                btn.style.background = 'var(--ink)';
+                btn.style.color = 'var(--paper)';
             });
         }
 
@@ -125,11 +127,13 @@ export const nback = {
                 btnPos.classList.remove('selected');
                 btnPos.style.borderColor = '';
                 btnPos.style.background = '';
+                btnPos.style.color = '';
             }
             if (btnAud) {
                 btnAud.classList.remove('selected');
                 btnAud.style.borderColor = '';
                 btnAud.style.background = '';
+                btnAud.style.color = '';
             }
 
             // Show position

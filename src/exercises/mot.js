@@ -1,4 +1,11 @@
 import * as utils from '../core/utils.js';
+
+// Cores do sistema Ágora (canvas não lê variáveis CSS)
+const INK = '#1A1816';
+const STONE = '#F3F2EE';
+const BRONZE = '#8A5A22';
+const RIGHT = '#2E6B3F';
+const WRONG = '#A63A2B';
 /**
  * MindForge — MOT (Multiple Object Tracking)
  * Train divided attention by tracking specific moving objects among distractors.
@@ -95,7 +102,7 @@ export const mot = {
             ctx.clearRect(0, 0, W, H);
 
             // Background
-            ctx.fillStyle = 'rgba(10, 10, 26, 0.3)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
             ctx.fillRect(0, 0, W, H);
 
             balls.forEach((b, i) => {
@@ -103,28 +110,19 @@ export const mot = {
                 ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
 
                 if (phase === 'highlight' && targetIndices.includes(i)) {
-                    ctx.fillStyle = '#8b5cf6';
-                    ctx.shadowColor = '#8b5cf6';
-                    ctx.shadowBlur = 12;
+                    ctx.fillStyle = INK;
                 } else if (phase === 'select') {
                     if (selectedBalls.has(i)) {
-                        ctx.fillStyle = '#06b6d4';
-                        ctx.shadowColor = '#06b6d4';
-                        ctx.shadowBlur = 8;
+                        ctx.fillStyle = BRONZE;
                     } else {
-                        ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = STONE;
                     }
                 } else {
-                    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = STONE;
                 }
 
                 ctx.fill();
-                ctx.shadowBlur = 0;
-
-                // Border
-                ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                ctx.strokeStyle = INK;
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
             });
@@ -224,12 +222,12 @@ export const mot = {
                     ctx.beginPath();
                     ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
                     if (targetIndices.includes(i)) {
-                        ctx.fillStyle = selectedBalls.has(i) ? '#22c55e' : '#ef4444';
+                        ctx.fillStyle = selectedBalls.has(i) ? RIGHT : WRONG;
                     } else {
-                        ctx.fillStyle = selectedBalls.has(i) ? '#f59e0b' : 'rgba(255,255,255,0.15)';
+                        ctx.fillStyle = selectedBalls.has(i) ? BRONZE : STONE;
                     }
                     ctx.fill();
-                    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                    ctx.strokeStyle = INK;
                     ctx.lineWidth = 1.5;
                     ctx.stroke();
                 });

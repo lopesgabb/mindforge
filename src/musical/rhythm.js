@@ -109,13 +109,13 @@ export const rhythm = {
 
                     // Visual feedback
                     pad.style.transform = 'scale(0.92)';
-                    pad.style.boxShadow = '0 0 40px rgba(139,92,246,0.6)';
+                    pad.style.background = 'var(--ink)';
                     Audio.playBeat(800, 0.08);
                     Audio.vibrate(30);
 
                     setTimeout(() => {
                         pad.style.transform = 'scale(1)';
-                        pad.style.boxShadow = 'var(--shadow-glow)';
+                        pad.style.background = '';
                     }, 100);
 
                     // Beat indicator

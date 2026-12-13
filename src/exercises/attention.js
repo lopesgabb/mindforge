@@ -21,12 +21,13 @@ export const attention = [
             let timerInterval = null;
 
             const colorMap = {
-                'VERMELHO': '#ef4444',
-                'AZUL': '#3b82f6',
-                'VERDE': '#22c55e',
-                'AMARELO': '#eab308',
-                'ROXO': '#8b5cf6',
-                'LARANJA': '#f97316'
+                // Tons que leem bem sobre a pedra clara (amarelo some no fundo claro, por isso PRETO)
+                'VERMELHO': '#B42318',
+                'AZUL': '#1D4F91',
+                'VERDE': '#1E6B37',
+                'PRETO': '#1A1816',
+                'ROXO': '#5E3A8C',
+                'LARANJA': '#C2410C'
             };
 
             const colorNames = Object.keys(colorMap);
@@ -66,7 +67,7 @@ export const attention = [
 
                 const optionsEl = container.querySelector('#stroop-options');
                 optionsEl.innerHTML = options.map(name => `
-                    <button class="stroop-btn" data-color="${name}" style="background: ${colorMap[name]}22; border-color: ${colorMap[name]}44; color: ${colorMap[name]};">
+                    <button class="stroop-btn" data-color="${name}" style="border-color: ${colorMap[name]}; color: ${colorMap[name]};">
                         ${name}
                     </button>
                 `).join('');

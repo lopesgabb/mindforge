@@ -93,7 +93,7 @@ export const sleep = {
 
             <div class="stat-row" style="animation: fadeInUp 0.55s ease;">
                 <div class="stat-card">
-                    <div class="stat-value" style="color: var(--violet-400);">${avgHours}</div>
+                    <div class="stat-value" >${avgHours}</div>
                     <div class="stat-label">Média horas</div>
                 </div>
                 <div class="stat-card">
