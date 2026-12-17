@@ -27,12 +27,13 @@ export async function renderDaily(container) {
     if (state.completed) { renderDailyCompleted(container, state); return; }
     const exercises = Daily.getTodayExercises();
     const difficulty = await Daily.getDailyDifficulty();
-    const loads = await Promise.all(exercises.map(ex => ex.id === 'daily-riddle' ? null : Storage.getLoadLevel(ex.id)));
+    const loads = await Promise.all(exercises.map(ex => Daily.isPuzzle(ex) ? null : Storage.getLoadLevel(ex.id)));
+    const closing = exercises[exercises.length - 1];
 
     container.innerHTML = `
         <header class="agora-head">
             <div class="eyebrow">Treino de hoje</div>
-            <h1 class="agora-h1">${exercises.length - 1} séries <em>e um enigma.</em></h1>
+            <h1 class="agora-h1">${exercises.length - 1} séries <em>e ${closing.id === 'daily-problem' ? 'um problema' : 'um enigma'}.</em></h1>
             <p class="agora-lead">Uma volta por memória, lógica, velocidade, atenção e uma tarefa avançada, cada uma na sua carga.</p>
         </header>
         <div id="daily-progress">${progressMarks(exercises.length, state.currentIndex)}</div>
@@ -56,7 +57,7 @@ export function renderDailyExerciseList(exercises, currentIndex, loads = []) {
         <ol class="agora-list">
             ${exercises.map((ex, i) => {
                 const cat = CATEGORIES[ex.category] || { name: ex.category };
-                const meta = ex.id === 'daily-riddle' ? 'ENIGMA' : loads[i] ? `CARGA ${toRoman(loads[i])}` : cat.name.toUpperCase();
+                const meta = Daily.isPuzzle(ex) ? ex.puzzleLabel.toUpperCase() : loads[i] ? `CARGA ${toRoman(loads[i])}` : cat.name.toUpperCase();
                 return `
                     <li class="agora-row ${i < currentIndex ? 'done' : ''}">
                         <span class="num">${toRoman(i + 1)}</span>
@@ -84,17 +85,19 @@ export async function launchDailyExercise(container, state, exercises, difficult
     const head = container.querySelector('.agora-head');
     if (head) head.hidden = true;
 
-    const adaptive = exercise.id !== 'daily-riddle';
+    const adaptive = !Daily.isPuzzle(exercise);
     if (adaptive) loadExercise(exercise.id); // adianta o download
-    const level = adaptive ? await Storage.getLoadLevel(exercise.id) : null;
+    // O problema do dia usa a carga da pessoa nos problemas daquele tipo, mas não a altera.
+    const level = adaptive ? await Storage.getLoadLevel(exercise.id)
+        : exercise.loadFrom ? await Storage.getLoadLevel(exercise.loadFrom) : null;
 
     exContainer.innerHTML = `
         <section class="exercise-intro agora-intro">
-            <div class="eyebrow">Série ${toRoman(state.currentIndex + 1)} de ${toRoman(exercises.length)} · ${adaptive ? cat.name : 'Enigma'}</div>
+            <div class="eyebrow">Série ${toRoman(state.currentIndex + 1)} de ${toRoman(exercises.length)} · ${adaptive ? cat.name : exercise.puzzleLabel}</div>
             <h2 class="agora-sheet-title">${exercise.name}</h2>
             <p class="agora-lead">${exercise.description}</p>
             ${adaptive ? `<div class="agora-load"><span class="eyebrow">Carga</span><span class="agora-load-value">${toRoman(level)}</span><span class="agora-load-of">de XX</span></div>` : ''}
-            <button class="btn btn-primary btn-block btn-lg" id="start-exercise">${adaptive ? 'Começar a série' : 'Ver o enigma'}</button>
+            <button class="btn btn-primary btn-block btn-lg" id="start-exercise">${adaptive ? 'Começar a série' : exercise.id === 'daily-problem' ? 'Ver o problema' : 'Ver o enigma'}</button>
         </section>
     `;
     window.scrollTo(0, 0);
@@ -102,7 +105,7 @@ export async function launchDailyExercise(container, state, exercises, difficult
     container.querySelector('#start-exercise').addEventListener('click', async () => {
         exContainer.innerHTML = '<div id="exercise-play-area"></div>';
         const playArea = container.querySelector('#exercise-play-area');
-        // Carga adaptativa: o enigma não tem nível; os exercícios usam o nível guardado de cada um.
+        // Carga adaptativa: enigma e problema do dia não mudam carga; os exercícios usam o nível guardado de cada um.
         const exDifficulty = adaptive ? levelToDifficulty(level) : difficulty;
 
         const impl = exercise.init ? exercise : await loadExercise(exercise.id);
@@ -139,7 +142,7 @@ export async function launchDailyExercise(container, state, exercises, difficult
                 if (progress) progress.innerHTML = progressMarks(exercises.length, state.currentIndex);
                 launchDailyExercise(container, state, exercises, difficulty);
             });
-        }, adaptive ? { level } : {});
+        }, level ? { level } : {});
     });
 }
 
@@ -174,6 +177,7 @@ export async function renderDailyCompleted(container, state) {
 
 function escapeName(exerciseId) {
     if (exerciseId === 'daily-riddle') return 'Enigma do dia';
+    if (exerciseId === 'daily-problem') return 'Problema do dia';
     const ex = Daily.getTodayExercises().find(e => e.id === exerciseId);
     return ex ? ex.name : exerciseId;
 }

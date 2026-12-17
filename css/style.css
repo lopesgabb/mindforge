@@ -1824,6 +1824,21 @@ h3,
 .riddle-feedback .btn { margin-top: var(--sp-md); }
 .riddle-feedback.correct { border-left-color: var(--green-500); }
 .riddle-feedback.wrong { border-left-color: var(--red-500); }
+
+/* Problemas: o mesmo papel do enigma, com texto mais longo e a solução em passos */
+.problem-text { font-family: var(--font-heading); font-size: 1.375rem; line-height: 1.35; margin: var(--sp-sm) 0 var(--sp-lg); color: var(--ink); }
+.problem-input-row { display: flex; align-items: center; gap: var(--sp-sm); }
+.problem-input-row .math-input { flex: 1; min-width: 0; text-align: center; }
+.problem-unit { font-family: var(--font-heading); font-style: italic; color: var(--ink-soft); white-space: nowrap; }
+.problem-options { grid-template-columns: 1fr; }
+.problem-options .option-btn { font-size: 1rem; line-height: 1.3; padding: var(--sp-sm) var(--sp-md); text-align: left; min-height: 48px; }
+.problem-hint-btn { margin-top: var(--sp-sm); }
+.problem-hint-cost { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.65; margin-left: 6px; }
+.problem-hint { margin-top: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); border-left: 3px solid var(--line, var(--ink)); font-style: italic; line-height: 1.5; }
+.problem-steps-title { margin-top: var(--sp-md); }
+.problem-steps { margin: var(--sp-xs) 0 0; padding-left: 1.4em; line-height: 1.55; }
+.problem-steps li + li { margin-top: 6px; }
+.problem-steps li::marker { font-family: var(--font-heading); font-weight: 600; }
 .riddle-verdict { font-family: var(--font-heading); font-size: 1.375rem; }
 
 /* Progresso */

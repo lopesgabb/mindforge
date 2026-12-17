@@ -16,7 +16,7 @@ import { quoteForDate } from '../quotes.js';
 const AREAS = [
     { key: 'memory', label: 'Memória', cats: ['memory', 'advanced'], top: 18, dot: [276, 66] },
     { key: 'attention', label: 'Atenção', cats: ['attention', 'speed'], top: 88, dot: [314, 144] },
-    { key: 'reasoning', label: 'Raciocínio', cats: ['logic', 'patterns'], top: 158, dot: [211, 166] }
+    { key: 'reasoning', label: 'Raciocínio', cats: ['logic', 'patterns', 'problems'], top: 158, dot: [211, 166] }
 ];
 
 export function areaLoad(loads, cats) {
@@ -84,12 +84,12 @@ export async function renderHome(container) {
                 return `<li class="agora-row ${i < done ? 'done' : ''}">
                     <span class="num">${toRoman(i + 1)}</span>
                     <span class="name">${escapeHTML(ex.name)}</span>
-                    <span class="meta">${ex.id === 'daily-riddle' ? 'ENIGMA' : `CARGA ${toRoman(level)}`}</span>
+                    <span class="meta">${ex.puzzle ? ex.puzzleLabel.toUpperCase() : `CARGA ${toRoman(level)}`}</span>
                 </li>`;
             }).join('')}
             ${rest > 0 ? `<li class="agora-row">
                 <span class="num">${toRoman(shown.length + 1)}</span>
-                <span class="name"><em>e mais ${rest}, com o enigma</em></span>
+                <span class="name"><em>e mais ${rest}, com ${exercises[exercises.length - 1].id === 'daily-problem' ? 'o problema' : 'o enigma'}</em></span>
                 <span class="meta">${done}/${exercises.length}</span>
             </li>` : ''}
         </ol>

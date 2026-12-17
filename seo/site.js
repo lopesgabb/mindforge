@@ -16,6 +16,7 @@ export const SITE = {
 export const AREAS = {
     memory: { name: 'Memória', desc: 'Guardar, segurar e devolver o que você viu.' },
     logic: { name: 'Lógica', desc: 'Achar a regra escondida e seguir o fio do raciocínio.' },
+    problems: { name: 'Problemas', desc: 'Problemas de matemática e de lógica para resolver com calma, com a solução explicada.' },
     speed: { name: 'Velocidade', desc: 'Pensar rápido sem perder a precisão.' },
     attention: { name: 'Atenção', desc: 'Manter o foco e ignorar o que distrai.' },
     patterns: { name: 'Padrões', desc: 'Ver a forma por trás do que muda.' },
@@ -26,7 +27,7 @@ export const AREAS = {
 export const PAGES = [
     { path: '/', title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description },
     { path: '/sobre/', title: `Como o ${SITE.name} funciona`, description: 'Carga adaptativa de 1 a 20, treino do dia, prova de entrada e o que as pesquisas dizem sobre treino cognitivo.' },
-    { path: '/exercicios/', title: `Os ${countExercises()} exercícios do ${SITE.name}`, description: 'Memória, lógica, velocidade, atenção, padrões e ritmo: todos os exercícios do Nous, com o que cada um pede de você.' },
+    { path: '/exercicios/', title: `Os ${countExercises()} exercícios do ${SITE.name}`, description: 'Memória, lógica, problemas, velocidade, atenção, padrões e ritmo: todos os exercícios do Nous, com o que cada um pede de você.' },
     { path: '/privacidade/', title: `Privacidade no ${SITE.name}`, description: 'O que o Nous guarda, onde guarda e como apagar. Sem conta e sem servidor: seus dados ficam no seu aparelho.' }
 ];
 
@@ -34,7 +35,7 @@ export const FAQ = [
     { q: 'O Nous é grátis?', a: 'Sim. Todos os exercícios estão liberados, sem assinatura.' },
     { q: 'Preciso criar conta?', a: 'Não. Você só informa como quer ser chamado. O progresso fica salvo no próprio aparelho, e o Perfil permite baixar uma cópia para guardar ou levar a outro aparelho.' },
     { q: 'Funciona sem internet?', a: 'Sim. Depois da primeira visita, o app abre e roda offline, e pode ser instalado na tela inicial do celular.' },
-    { q: 'Quanto tempo leva por dia?', a: 'O treino do dia tem cinco exercícios e um enigma, e costuma levar de 10 a 15 minutos.' },
+    { q: 'Quanto tempo leva por dia?', a: 'O treino do dia tem cinco exercícios e um enigma ou um problema, e costuma levar de 10 a 15 minutos.' },
     { q: 'Como o app decide a dificuldade?', a: 'Cada exercício tem uma carga de 1 a 20. Com nota 85 ou mais, a carga sobe; entre 60 e 84, se mantém; abaixo de 60, desce. A prova de entrada define a carga de partida.' },
     { q: 'Treinar a mente melhora a inteligência?', a: 'As pessoas melhoram nas tarefas que treinam. Se essa melhora passa para outras atividades do dia a dia ainda é debatido entre pesquisadores. O Nous não promete efeito sobre doenças nem substitui acompanhamento médico.' }
 ];
@@ -91,7 +92,7 @@ export function appJsonLd(url) {
         inLanguage: SITE.lang,
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        featureList: ['Treino diário com cinco exercícios e um enigma', `${countExercises()} exercícios cognitivos`, 'Carga adaptativa de 1 a 20 por exercício', 'Funciona offline', 'Sem conta: dados no aparelho'],
+        featureList: ['Treino diário com cinco exercícios e um enigma ou um problema', `${countExercises()} exercícios cognitivos`, 'Carga adaptativa de 1 a 20 por exercício', 'Funciona offline', 'Sem conta: dados no aparelho'],
         ...(url ? { url: url + '/' } : {})
     });
 }
@@ -163,7 +164,7 @@ O ${SITE.name} é um app web (PWA) em português para treinar memória, atençã
 
 ## Como funciona
 
-- Treino do dia: cinco exercícios de áreas diferentes e um enigma, de 10 a 15 minutos.
+- Treino do dia: cinco exercícios de áreas diferentes e um enigma ou um problema de matemática ou lógica, de 10 a 15 minutos.
 - Carga adaptativa: cada exercício tem carga de 1 a 20. Nota 85 ou mais sobe a carga, 60 a 84 mantém, abaixo de 60 desce.
 - Prova de entrada: três exercícios curtos definem a carga de partida de cada área.
 - Hábitos de apoio: treino intervalado, respiração guiada e registro de sono.

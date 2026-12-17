@@ -9,7 +9,7 @@ export const ASSESSMENT = [
       why: 'Quantos algarismos você guarda de uma vez.' },
     { area: 'attention', label: 'Atenção', exerciseId: 'stroop-test', level: 5, cats: ['attention', 'speed'],
       why: 'Quão rápido você responde ignorando o que distrai.' },
-    { area: 'reasoning', label: 'Raciocínio', exerciseId: 'pattern-matrix', level: 8, cats: ['logic', 'patterns'],
+    { area: 'reasoning', label: 'Raciocínio', exerciseId: 'pattern-matrix', level: 8, cats: ['logic', 'patterns', 'problems'],
       why: 'Como você acha regras em figuras que nunca viu.' }
 ];
 

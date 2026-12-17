@@ -12,8 +12,8 @@ export const categories = ['memory', 'logic', 'speed', 'attention', 'advanced'];
 const SLOT_POOLS = { logic: ['logic', 'patterns'] };
 
 /**
- * Get today's exercises (deterministic based on date)
- * Returns 5 exercises, one from each category + 1 enigma
+ * Exercícios de hoje (os mesmos para a data): cinco séries, uma de cada área,
+ * e um item para pensar com calma, que é o enigma ou o problema do dia.
  */
 export function getTodayExercises() {
     const today = Storage.getToday();
@@ -28,14 +28,25 @@ export function getTodayExercises() {
         }
     });
 
-    // Add daily riddle as the 6th element
+    // O 6º item alterna, pela data, entre o enigma e um problema (de matemática ou de lógica).
+    exercises.push(seed % 2 === 0 ? riddleItem() : problemItem(seed));
+
+    return exercises;
+}
+
+/** Itens para pensar com calma: não têm carga própria e não mudam a carga de nada. */
+export const isPuzzle = (exercise) => Boolean(exercise && exercise.puzzle);
+
+function riddleItem() {
     const riddle = getTodayRiddle();
-    exercises.push({
+    return {
         id: 'daily-riddle',
         name: 'Enigma do dia',
         description: 'Uma pergunta para pensar devagar. A resposta óbvia costuma ser a errada.',
         category: 'logic',
         icon: '',
+        puzzle: true,
+        puzzleLabel: 'Enigma',
         init(container, difficulty, onComplete) {
             const startTime = Date.now();
             container.innerHTML = `
@@ -82,9 +93,29 @@ export function getTodayExercises() {
                 }), { once: true });
             });
         }
-    });
+    };
+}
 
-    return exercises;
+function problemItem(seed) {
+    const kind = Math.floor(seed / 2) % 2 === 0 ? 'math' : 'logic';
+    return {
+        id: 'daily-problem',
+        name: 'Problema do dia',
+        description: kind === 'math'
+            ? 'Um problema de matemática para resolver com calma. No fim, a solução passo a passo.'
+            : 'Um problema de lógica para resolver com calma. No fim, a solução passo a passo.',
+        category: 'problems',
+        icon: '',
+        puzzle: true,
+        puzzleLabel: 'Problema',
+        kind,
+        // A dificuldade segue a carga da pessoa nos problemas desse tipo, sem alterá-la.
+        loadFrom: kind === 'math' ? 'math-problems' : 'logic-problems',
+        async init(container, difficulty, onComplete, opts = {}) {
+            const { playDailyProblem } = await import('../exercises/problems.js');
+            playDailyProblem(container, { kind, level: opts.level || 8, seed }, onComplete);
+        }
+    };
 }
 
 /**

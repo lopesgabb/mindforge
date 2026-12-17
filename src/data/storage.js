@@ -309,6 +309,7 @@ export async function getCategoryStats() {
     return await getKV('categoryStats', {
         memory: { totalScore: 0, count: 0, bestScore: 0 },
         logic: { totalScore: 0, count: 0, bestScore: 0 },
+        problems: { totalScore: 0, count: 0, bestScore: 0 },
         speed: { totalScore: 0, count: 0, bestScore: 0 },
         attention: { totalScore: 0, count: 0, bestScore: 0 },
         patterns: { totalScore: 0, count: 0, bestScore: 0 },

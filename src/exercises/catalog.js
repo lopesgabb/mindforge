@@ -15,6 +15,10 @@ export const CATALOG = {
         { id: "pattern-matrix", name: "Matriz de Padrões", category: "logic", description: "Ache as regras que ligam linhas e colunas e escolha a peça que falta." },
         { id: "word-analogy", name: "Analogias", category: "logic", description: "A está para B assim como C está para quê? Ache a relação e complete." }
     ],
+    problems: [
+        { id: "math-problems", name: "Problemas de Matemática", category: "problems", description: "Problemas com história para montar a conta: idades, geometria, contagem, velocidades. Cada um vem com a solução passo a passo." },
+        { id: "logic-problems", name: "Problemas de Lógica", category: "problems", description: "Dedução, quebra-cabeças clássicos e pegadinhas de raciocínio, com a solução explicada passo a passo." }
+    ],
     speed: [
         { id: "speed-math", name: "Cálculo Rápido", category: "speed", description: "Resolva o máximo de contas de cabeça em 60 segundos." },
         { id: "quick-match", name: "Comparação Rápida", category: "speed", description: "Duas sequências aparecem. Decida, rápido e sem errar, se são idênticas." },
@@ -45,6 +49,7 @@ export const CATALOG = {
 const LOADERS = {
     memory: () => import('./memory.js').then(m => m.memory),
     logic: () => import('./logic.js').then(m => m.logic),
+    problems: () => import('./problems.js').then(m => m.problems),
     speed: () => import('./speed.js').then(m => m.speed),
     attention: () => import('./attention.js').then(m => m.attention),
     patterns: () => import('./patterns.js').then(m => m.patterns),
